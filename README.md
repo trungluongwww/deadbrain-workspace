@@ -1,4 +1,4 @@
-# Pebble
+# Deadbrain
 
 Mở Docker Desktop và chạy tại thư mục này.
 
@@ -6,9 +6,13 @@ Mở Docker Desktop và chạy tại thư mục này.
 docker compose up --build -d
 ```
 
-Mở [Pebble](http://localhost:3000). Dừng bằng `docker compose down`. Docker lưu SQLite tại `/app/data/pebble.sqlite` trong volume `workspace`. Lệnh `docker compose down -v` sẽ xóa cả dữ liệu.
+Mở [Deadbrain](http://localhost:3000). Dừng bằng `docker compose down`. Docker lưu SQLite tại `/app/data/pebble.sqlite` trong volume `workspace`. Lệnh `docker compose down -v` sẽ xóa cả dữ liệu.
 
 ## Sử dụng
+
+Mở **Ghi chú** tại [localhost:3000/notes](http://localhost:3000/notes). Nhập tiêu đề, soạn văn bản hoặc vẽ trực tiếp lên giấy. Chọn đoạn chữ để đổi hoa/thường. Trong chế độ **Vẽ**, giữ Shift để tạo hình tròn hoặc hình vuông. Dùng tẩy để xóa từng nét. Bấm tỷ lệ thu phóng để vừa chiều rộng.
+
+Mỗi ghi chú lưu văn bản và tọa độ nét vẽ trong bảng SQLite `notes` sau khi chỉnh sửa. Nét vẽ cố định theo vị trí trên giấy. Khi thêm dòng làm chữ dịch chuyển, nét vẽ vẫn ở tọa độ cũ.
 
 Dùng **Ctrl + K** để tìm và mở một trong ba tab của **Tài sản**. Chọn **Nhập Excel** để xem trước file .xlsx theo mẫu Asset snapshot. Xác nhận để thay dữ liệu của cả ba tab. Ứng dụng chỉ đọc dữ liệu khi nhập, mọi chỉnh sửa sau đó lưu ở SQLite.
 

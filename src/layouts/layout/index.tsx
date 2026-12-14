@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { useEffect, useState, type ReactNode } from "react";
+import { brand } from "@/config/brand";
 import type { BreadcrumbItem } from "./components/breadcrumb";
 import Header from "./components/header";
 import Sidebar from "./components/sidebar";
@@ -38,7 +39,8 @@ export default function Layout({
   return (
     <div className={[styles.shell, toggled ? styles.toggle : ""].join(" ")}>
       <Head>
-        <title>{title + " · Pebble"}</title>
+        <title>{title + " · " + brand.name}</title>
+        <link rel="icon" type="image/svg+xml" href={brand.logo} />
       </Head>
       <Sidebar onSearch={() => setSearching(true)} onNavigate={onNavigate} />
       {toggled && (

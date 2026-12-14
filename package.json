@@ -9,6 +9,9 @@
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "exceljs": "^4.4.0",
     "lucide-react": "^0.561.0",
     "next": "^16.0.0",

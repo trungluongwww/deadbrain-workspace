@@ -40,29 +40,6 @@
   letter-spacing: -1px;
   margin: 0 11px 31px;
 }
-.logo {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-}
-.logo i {
-  background: #85b598;
-  width: 14px;
-  height: 7px;
-  border-radius: 60% 40% 55% 45%;
-  transform: rotate(-10deg);
-}
-.logo i + i {
-  background: #448366;
-  width: 22px;
-  transform: rotate(6deg);
-}
-.logo i:last-child {
-  width: 28px;
-  background: #1c533f;
-  transform: none;
-  height: 9px;
-}
 .search,
 .nav,
 .local {

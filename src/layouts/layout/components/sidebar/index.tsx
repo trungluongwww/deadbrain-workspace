@@ -1,6 +1,8 @@
 import { HardDrive, Search } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
+import { brand } from "@/config/brand";
 import { menuItems } from "@/config/navigation";
 import styles from "../../index.module.css";
 
@@ -10,12 +12,8 @@ export default function Sidebar({ onSearch, onNavigate }: Props) {
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
-        <span className={styles.logo}>
-          <i />
-          <i />
-          <i />
-        </span>
-        Pebble
+        <Image src={brand.logo} alt="" width={36} height={36} unoptimized />
+        {brand.name}
       </div>
       <button className={styles.search} onClick={onSearch}>
         <Search size={17} />

@@ -10,6 +10,7 @@ FROM node:24-bookworm-slim
 WORKDIR /app
 ENV HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 COPY --from=build /app/.next/standalone ./
+COPY --from=build /app/public ./public
 COPY --from=build /app/.next/static ./.next/static
 RUN mkdir data && chown node:node data
 USER node
