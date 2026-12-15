@@ -3,12 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { brand } from "@/config/brand";
-import { menuItems } from "@/config/navigation";
+import { menuItems, todos } from "@/config/navigation";
+import { useTodos } from "@/hooks/useTodos";
 import styles from "../../index.module.css";
 
 type Props = { onSearch: () => void; onNavigate: () => void };
 export default function Sidebar({ onSearch, onNavigate }: Props) {
   const { pathname } = useRouter();
+  const { tasks, loaded } = useTodos();
+  const remaining = tasks.filter((task) => !task.done).length;
   return (
     <aside className={styles.sidebar}>
       <div className={styles.brand}>
@@ -32,6 +35,14 @@ export default function Sidebar({ onSearch, onNavigate }: Props) {
           >
             <Icon size={18} />
             {title}
+            {href === todos.href && loaded && (
+              <span
+                className={styles.todoCount}
+                title={remaining + " việc chưa hoàn thành"}
+              >
+                {remaining}
+              </span>
+            )}
           </Link>
         );
       })}

@@ -1,6 +1,7 @@
 import {
   Wallet,
   NotebookPen,
+  ListChecks,
   ChartNoAxesCombined,
   ArrowRightLeft,
   CalendarDays,
@@ -36,4 +37,5 @@ export const assets = {
 };
 
 export const notes = { title: "Ghi chú", href: "/notes", icon: NotebookPen };
-export const menuItems: MenuItem[] = [assets, notes];
+export const todos = { title: "Todo List", href: "/todos", icon: ListChecks };
+export const menuItems: MenuItem[] = [assets, notes, todos];

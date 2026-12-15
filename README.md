@@ -4,6 +4,8 @@ Deadbrain là ứng dụng web cá nhân để viết ghi chú, theo dõi tài s
 
 ## Tính năng
 
+- **Todo List** tại `/todos` hỗ trợ thêm, sửa, lọc và kéo thả công việc. Dùng phím ↑ ↓ khi chọn tay nắm để đổi thứ tự. Hạn hoàn thành theo giờ trên máy. Sau khi mở ứng dụng, nhấn **Bật và thử chuông** nếu trình duyệt chặn âm thanh. Khi có việc quá hạn, chuông lặp mỗi 5 giây trên mọi trang của ứng dụng đến khi bạn đánh dấu xong hoặc dời hạn tất cả các việc quá hạn. Cần giữ ứng dụng mở và thiết bị hoạt động để nghe chuông.
+
 - **Ghi chú** tại `/notes` hỗ trợ soạn văn bản có định dạng, vẽ tay, tạo hình và xóa từng nét. Nội dung và nét vẽ được tự động lưu. Nét vẽ giữ nguyên vị trí trên trang khi văn bản dịch chuyển.
 - **Giao dịch** ghi thu và chi theo ví, lọc lịch sử và sửa hoặc xóa giao dịch. Khi chuyển tiền giữa hai ví, ghi một khoản chi ở ví nguồn và một khoản thu ở ví đích.
 - **Snapshot** theo dõi giá trị thị trường, vốn ròng của ví Stock và lãi/lỗ theo từng mốc. Biểu đồ hỗ trợ các khoảng 1M, 3M, 6M, YTD và 1Y tính đến ngày snapshot mới nhất.
