@@ -15,6 +15,7 @@ import {
 import Layout from "@/layouts/layout";
 import { todos } from "@/config/navigation";
 import { useTodos } from "@/hooks/useTodos";
+import { randomId } from "@/utils/randomId";
 import { overdue, type Todo } from "@/utils/todos";
 import styles from "./index.module.css";
 
@@ -53,9 +54,7 @@ function TaskForm({
       : [
           {
             ...fields,
-            id: Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) =>
-              b.toString(16).padStart(2, "0"),
-            ).join(""),
+            id: randomId(),
             done: false,
           },
           ...tasks,

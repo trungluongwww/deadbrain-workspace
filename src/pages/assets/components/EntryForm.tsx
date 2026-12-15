@@ -1,6 +1,7 @@
 import { Check, Plus } from "lucide-react";
 import { useState, type RefObject } from "react";
 import type { Ledger, Snapshot, Transaction } from "@/utils/ledger";
+import { randomId } from "@/utils/randomId";
 import { day } from "@/utils/workspace";
 import { when } from "./format";
 import Money from "./Money";
@@ -45,7 +46,8 @@ export default function EntryForm({
     const get = (name: string) => String(fields.get(name) ?? "").trim();
     const money = (name: string) => Number(get(name).replaceAll(".", ""));
     const common = {
-      id: editing?.id ?? crypto.randomUUID(),
+      // HTTP on note.local may not expose randomUUID.
+      id: editing?.id ?? crypto.randomUUID?.() ?? randomId(),
       date: get("date"),
       note: get("note"),
     };
