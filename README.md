@@ -1,28 +1,93 @@
 # Deadbrain
 
-Mở Docker Desktop và chạy tại thư mục này.
+Deadbrain là ứng dụng web cá nhân để viết ghi chú, theo dõi tài sản và quản lý thu chi trên máy. Dự án hướng tới phát triển theo mô hình mã nguồn mở. Kho mã hiện chưa có tệp `LICENSE` quy định quyền sử dụng, sửa đổi và phân phối lại.
+
+## Tính năng
+
+- **Ghi chú** tại `/notes` hỗ trợ soạn văn bản có định dạng, vẽ tay, tạo hình và xóa từng nét. Nội dung và nét vẽ được tự động lưu. Nét vẽ giữ nguyên vị trí trên trang khi văn bản dịch chuyển.
+- **Giao dịch** ghi thu và chi theo ví, lọc lịch sử và sửa hoặc xóa giao dịch. Khi chuyển tiền giữa hai ví, ghi một khoản chi ở ví nguồn và một khoản thu ở ví đích.
+- **Snapshot** theo dõi giá trị thị trường, vốn ròng của ví Stock và lãi/lỗ theo từng mốc. Biểu đồ hỗ trợ các khoảng 1M, 3M, 6M, YTD và 1Y tính đến ngày snapshot mới nhất.
+- **Chi tiêu** ghi số tiền từng tháng theo năm và lưu ghi chú chung. Nhập trực tiếp vào ô tháng, dùng Tab để lưu hoặc xóa trống để bỏ giá trị.
+- **Nhập Excel** tại `/assets` cho phép xem trước tệp `.xlsx` theo mẫu Asset snapshot. Sau khi xác nhận, ứng dụng thay dữ liệu của cả ba tab Tài sản. Các chỉnh sửa sau đó được lưu vào SQLite và tệp Excel gốc giữ nguyên.
+- **Điều hướng nhanh** bằng `Ctrl+K` để tìm và mở một mục trong ứng dụng. Số tiền trong Tài sản được hiển thị bằng VND.
+
+## Cách chạy
+
+Chạy các lệnh từ thư mục gốc của dự án. Để dùng `note.local` trên Windows, thêm dòng `127.0.0.1 note.local` vào `C:\Windows\System32\drivers\etc\hosts` với quyền quản trị. Bạn cũng có thể mở http://127.0.0.1:3008 trực tiếp.
+
+### Docker Compose
+
+Mở Docker Desktop rồi chạy:
 
 ```sh
 docker compose up --build -d
 ```
 
-Mở [Deadbrain](http://localhost:3000). Dừng bằng `docker compose down`. Docker lưu SQLite tại `/app/data/pebble.sqlite` trong volume `workspace`. Lệnh `docker compose down -v` sẽ xóa cả dữ liệu.
+Mở [Deadbrain](http://note.local:3008). Để dừng ứng dụng, chạy `docker compose down`. Dữ liệu vẫn nằm trong thư mục `data/` của dự án.
 
-## Sử dụng
+### Node.js
 
-Mở **Ghi chú** tại [localhost:3000/notes](http://localhost:3000/notes). Nhập tiêu đề, soạn văn bản hoặc vẽ trực tiếp lên giấy. Chọn đoạn chữ để đổi hoa/thường. Trong chế độ **Vẽ**, giữ Shift để tạo hình tròn hoặc hình vuông. Dùng tẩy để xóa từng nét. Bấm tỷ lệ thu phóng để vừa chiều rộng.
+Cài Node.js 24 và chạy:
 
-Mỗi ghi chú lưu văn bản và tọa độ nét vẽ trong bảng SQLite `notes` sau khi chỉnh sửa. Nét vẽ cố định theo vị trí trên giấy. Khi thêm dòng làm chữ dịch chuyển, nét vẽ vẫn ở tọa độ cũ.
+```sh
+npm ci
+npm run dev
+```
 
-Dùng **Ctrl + K** để tìm và mở một trong ba tab của **Tài sản**. Chọn **Nhập Excel** để xem trước file .xlsx theo mẫu Asset snapshot. Xác nhận để thay dữ liệu của cả ba tab. Ứng dụng chỉ đọc dữ liệu khi nhập, mọi chỉnh sửa sau đó lưu ở SQLite.
+Mở [Deadbrain](http://note.local:3008). Nhấn `Ctrl+C` trong terminal để dừng. Dùng `npm run check` để kiểm tra TypeScript. Để chạy bản build, dùng `npm run build` rồi `npm start`.
 
-- **Giao dịch** đọc A–F của Transactions. Nhập số tiền dương, chọn Thu hoặc Chi, chọn ví hoặc gõ tên ví mới. Chọn một ví trên đầu trang để lọc. Ghi hai dòng thu và chi nếu chuyển giữa hai ví.
-- **Snapshot** đọc ngày, thị trường, Change và ghi chú ở A, C, F, G. Vốn là tổng thu trừ tổng chi của ví Stock đến hết ngày đó. Lãi/lỗ bằng thị trường trừ vốn. Tỷ lệ chia cho thị trường theo file và hiện dấu gạch khi thị trường bằng 0. Mỗi dòng cùng ngày được giữ riêng. Biểu đồ mặc định hiển thị tất cả các mốc. Chọn 1M, 3M, 6M, YTD (từ đầu năm) hoặc 1Y để xem khoảng thời gian tính đến ngày snapshot mới nhất.
-- **Chi tiêu** đọc năm và 12 tháng ở A–M, ghi chú chung ở N1. Nhập trực tiếp số nguyên có dấu vào ô tháng, bấm Tab để ghi. Xóa trắng để bỏ giá trị.
-- Bấm vào một dòng lịch sử để sửa hoặc xóa. Dữ liệu số tiền dùng VND.
+## Cấu trúc dự án
 
-## Phát triển
+Deadbrain dùng Next.js Pages Router, React, TypeScript và SQLite qua `node:sqlite`.
 
-Next.js Pages Router nhận route từ `src/pages/**/*.page.tsx` và API từ `src/pages/api/*.page.ts`. Trang `/assets` nằm trong `src/pages/assets/index.page.tsx`. Component riêng của trang đặt trong `src/pages/assets/components`. Khi thêm trang, tạo `src/pages/{route}/index.page.tsx`, bọc nội dung bằng `<Layout title="...">` từ `@/layouts/layout` và thêm mục vào `menuItems` trong `src/config/navigation.ts`. Layout nhận `breadcrumbItems` và `headerActions` tùy chọn. Sidebar và Ctrl+K dùng chung cấu hình điều hướng. Hook `useWorkspace` điều phối lưu qua `src/repositories/workspaceRepository.ts`. Server dùng `node:sqlite` và kiểm tra phiên bản khi ghi. API lưu toàn bộ workspace dưới dạng JSON, giới hạn mặc định 1 MB mỗi lần ghi.
+| Đường dẫn | Vai trò |
+| --- | --- |
+| `src/pages/assets/` | Trang Tài sản và các thành phần giao dịch, snapshot, chi tiêu |
+| `src/pages/notes/` | Trang Ghi chú, trình soạn thảo và công cụ vẽ |
+| `src/pages/api/` | API ghi chú và dữ liệu workspace |
+| `src/layouts/`, `src/config/navigation.ts` | Bố cục, thanh bên và điều hướng bằng `Ctrl+K` |
+| `src/hooks/`, `src/repositories/` | Quản lý trạng thái và gọi API lưu dữ liệu |
+| `src/server/` | Kết nối SQLite, đọc và ghi dữ liệu |
+| `src/utils/` | Kiểu dữ liệu, kiểm tra đầu vào và đọc Excel |
+| `public/` | Tài nguyên tĩnh |
+| `Dockerfile`, `compose.yaml` | Cấu hình build và chạy bằng Docker |
 
-Chạy trực tiếp với Node 24 bằng `npm ci` rồi `npm run dev`. Dữ liệu khi chạy trực tiếp nằm tại `data/`. Kiểm tra TypeScript bằng `npm run check`.
+Next.js nhận route từ các tệp `*.page.tsx` và `*.page.ts` trong `src/pages/`. Khi thêm trang vào menu, bọc nội dung bằng `Layout` từ `@/layouts/layout` và cập nhật `menuItems` trong `src/config/navigation.ts`.
+
+## Sao lưu và khôi phục dữ liệu
+
+Docker và Node.js cùng dùng `data/pebble.sqlite` cho Ghi chú và Tài sản. Docker Compose gắn `./data` vào `/app/data` trong container. Chỉ chạy một phiên bản ứng dụng tại một thời điểm.
+
+Lưu xong các chỉnh sửa và dừng ứng dụng trước khi sao chép. Các ví dụ PowerShell dưới đây lưu bản sao bên ngoài thư mục dự án.
+
+### Sao lưu
+
+Tạo thư mục riêng cho lần sao lưu:
+
+```powershell
+$backupDir = Join-Path '..\deadbrain-backups' (Get-Date -Format 'yyyyMMdd-HHmmss')
+New-Item -ItemType Directory -Path $backupDir
+```
+
+Dừng ứng dụng bằng `docker compose stop deadbrain` hoặc `Ctrl+C` nếu chạy Node.js trực tiếp. Sau đó sao chép tệp và chạy lại bằng `docker compose up -d` hoặc `npm run dev`.
+
+```powershell
+Copy-Item -LiteralPath 'data/pebble.sqlite' -Destination $backupDir
+```
+
+### Khôi phục
+
+Sao lưu dữ liệu hiện tại trước. Việc khôi phục sẽ ghi đè tệp SQLite đang dùng. Thay tên thư mục trong ví dụ bằng thư mục bản sao lưu cần khôi phục:
+
+```powershell
+$restoreDir = (Resolve-Path -LiteralPath '..\deadbrain-backups\20261214-090000').Path
+```
+
+Dừng ứng dụng bằng `docker compose stop deadbrain` hoặc `Ctrl+C` nếu chạy Node.js trực tiếp trước khi khôi phục.
+
+```powershell
+New-Item -ItemType Directory -Path 'data' -Force
+Copy-Item -LiteralPath (Join-Path $restoreDir 'pebble.sqlite') -Destination 'data/pebble.sqlite' -Force
+```
+
+Sau khi sao chép thành công, chạy lại bằng `docker compose up -d` hoặc `npm run dev` rồi mở Ghi chú và Tài sản để kiểm tra dữ liệu.

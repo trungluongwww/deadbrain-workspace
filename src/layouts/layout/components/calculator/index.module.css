@@ -1,0 +1,61 @@
+.trigger {
+  padding: 7px;
+  border-radius: 8px;
+  color: var(--accent);
+}
+.trigger:hover { background: #e1efe6; }
+.popup {
+  position: fixed;
+  inset: 58px 3% auto auto;
+  margin: 0;
+  width: min(400px, 94vw);
+  max-height: calc(100dvh - 70px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  color: #202923;
+  box-shadow: 0 12px 45px #18392726;
+  font-variant-numeric: tabular-nums;
+}
+.popup::backdrop { background: #172d2212; }
+.body { padding: 16px; }
+.title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 650;
+}
+.title button { padding: 5px; }
+.body input {
+  width: 100%;
+  margin: 12px 0 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 17px;
+}
+.body input:focus { outline: 2px solid var(--accent); }
+.result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #edf5ef;
+  color: var(--accent);
+  text-align: right;
+  font-size: 19px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.result output { flex: 1; min-width: 0; }
+.copy {
+  padding: 6px;
+  border-radius: 6px;
+  color: var(--accent);
+}
+.copy:hover { background: #dcece1; }
+.copy small { font-size: 12px; color: inherit; }
+.copy small:empty { display: none; }

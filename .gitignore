@@ -1,5 +1,7 @@
 node_modules
 .next
 data
+*.sqlite
+*.sqlite-*
 next-env.d.ts
 *.tsbuildinfo

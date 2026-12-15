@@ -1,6 +1,7 @@
 import { PanelLeft } from "lucide-react";
 import type { ReactNode } from "react";
 import Breadcrumb, { type BreadcrumbItem } from "../breadcrumb";
+import CalculatorPopup from "../calculator";
 import styles from "../../index.module.css";
 type Props = {
   breadcrumbItems: BreadcrumbItem[];
@@ -15,7 +16,8 @@ export default function Header({ breadcrumbItems, onToggle, children }: Props) {
       </button>
       <span />
       <Breadcrumb items={breadcrumbItems} />
-      {children && <div className={styles.saved}>{children}</div>}
+      <div className={styles.saved}>{children}</div>
+      <CalculatorPopup />
     </nav>
   );
 }
