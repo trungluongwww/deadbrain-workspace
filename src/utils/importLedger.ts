@@ -1,4 +1,5 @@
-import { ledgerSchema, type Ledger } from "./ledger";
+import { legacyLedger } from "./ledger";
+import { randomId } from "./randomId";
 import type { CellValue } from "exceljs";
 function raw(value: CellValue): unknown {
   if (value && typeof value === "object") {
@@ -20,7 +21,7 @@ function numeric(value: unknown) {
   if (!Number.isFinite(n)) throw Error("Số tiền không hợp lệ");
   return n;
 }
-export async function importLedger(bytes: ArrayBuffer): Promise<Ledger> {
+export async function importLedger(bytes: ArrayBuffer) {
   const Excel = await import("exceljs");
   const book = new Excel.Workbook();
   await book.xlsx.load(bytes);
@@ -33,12 +34,12 @@ export async function importLedger(bytes: ArrayBuffer): Promise<Ledger> {
   }
   const transactions: unknown[] = [],
     snapshots: unknown[] = [];
-  const years: Ledger["years"] = {};
+  const years: Record<string, (number | null)[]> = {};
   sheet("transactions").eachRow((row, i) => {
     if (i === 1 || !row.getCell(1).value) return;
     const cell = (n: number) => raw(row.getCell(n).value);
     transactions.push({
-      id: crypto.randomUUID(),
+      id: randomId(),
       date: date(cell(1)),
       wallet: String(cell(2) ?? "").trim(),
       category: String(cell(3) ?? ""),
@@ -51,7 +52,7 @@ export async function importLedger(bytes: ArrayBuffer): Promise<Ledger> {
     if (i === 1 || !row.getCell(1).value) return;
     const cell = (n: number) => raw(row.getCell(n).value);
     snapshots.push({
-      id: crypto.randomUUID(),
+      id: randomId(),
       date: date(cell(1)),
       market: numeric(cell(3)),
       change: cell(6) == null ? null : numeric(cell(6)),
@@ -67,7 +68,7 @@ export async function importLedger(bytes: ArrayBuffer): Promise<Ledger> {
       return value == null ? null : numeric(value);
     });
   });
-  const result = ledgerSchema.safeParse({
+  const result = legacyLedger.safeParse({
     transactions,
     snapshots,
     years,

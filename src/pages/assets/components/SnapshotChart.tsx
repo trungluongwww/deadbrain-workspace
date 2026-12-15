@@ -9,9 +9,9 @@ import {
   Line,
   ComposedChart,
 } from "recharts";
-import type { timeline } from "@/utils/ledger";
-import { fmt, when } from "./format";
-import styles from "../index.module.css";
+import type { Point } from "@/utils/ledger";
+import { fmt, when } from "@/components/finance/format";
+import styles from "@/components/finance/finance.module.css";
 
 const ranges = {
   "1M": 1,
@@ -37,11 +37,7 @@ function startDate(latest: string, range: Range) {
   return date.toISOString().slice(0, 10);
 }
 
-export default function SnapshotChart({
-  series,
-}: {
-  series: ReturnType<typeof timeline>;
-}) {
+export default function SnapshotChart({ series }: { series: Point[] }) {
   const [range, setRange] = useState<Range>("Tất cả");
   const latest = series.at(-1);
   if (!latest) return null;
@@ -56,11 +52,11 @@ export default function SnapshotChart({
     <article className={styles.chart}>
       <div className={styles.stats}>
         <div>
-          Thị trường · {when(latest.date)}
+          Số dư · {when(latest.date)}
           <b>{fmt(latest.market)} ₫</b>
         </div>
         <div>
-          Vốn Stock<b>{fmt(latest.capital)} ₫</b>
+          Vốn ròng<b>{fmt(latest.capital)} ₫</b>
         </div>
         <div>
           Lãi / lỗ
@@ -72,7 +68,7 @@ export default function SnapshotChart({
           </b>
         </div>
       </div>
-      {series.length > 1 && (
+      {series.length > 0 && (
         <>
           <div className={styles.chartToolbar}>
             <div
@@ -109,6 +105,7 @@ export default function SnapshotChart({
                 />
                 <XAxis
                   dataKey="date"
+                  padding={{ left: 8, right: 16 }}
                   tickFormatter={(v) =>
                     spansYears ? when(v) : when(v).slice(0, 5)
                   }
@@ -126,12 +123,23 @@ export default function SnapshotChart({
                   tickLine={false}
                 />
                 <Tooltip
-                  labelFormatter={(s) => when(String(s))}
-                  formatter={(n) => fmt(Number(n)) + " ₫"}
+                  content={({ active, payload }) => {
+                    const p = payload?.[0]?.payload as Point | undefined;
+                    return active && p ? (
+                      <article>
+                        <b>{when(p.date)}</b>
+                        <p>
+                          Số dư {fmt(p.market)} ₫<br />
+                          Vốn ròng {fmt(p.capital)} ₫<br />
+                          Lãi/lỗ {fmt(p.profit)} ₫
+                        </p>
+                      </article>
+                    ) : null;
+                  }}
                 />
                 <Area
                   dataKey="market"
-                  name="Thị trường"
+                  name="Số dư"
                   stroke="#267753"
                   strokeWidth={2}
                   dot={visible.length === 1}
@@ -140,7 +148,7 @@ export default function SnapshotChart({
                 />
                 <Line
                   dataKey="capital"
-                  name="Vốn Stock"
+                  name="Vốn ròng"
                   stroke="#b98742"
                   strokeWidth={2}
                   strokeDasharray="5 4"

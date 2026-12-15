@@ -1,5 +1,5 @@
 import { DatabaseSync } from "node:sqlite";
-import { emptyLedger } from "@/utils/ledger";
+import { legacyLedger, migrate } from "@/utils/ledger";
 import { mkdirSync } from "node:fs";
 import { createBlock, row, type Workspace } from "@/utils/workspace";
 function seed() {
@@ -59,10 +59,14 @@ export function read(): Workspace {
     .prepare("SELECT revision,boards FROM workspace WHERE id=1")
     .get()!;
   const stored = JSON.parse(String(result.boards));
+  const value = Array.isArray(stored) ? { boards: stored } : stored;
+  const finance =
+    value.version === 2
+      ? value
+      : migrate(value.ledger ? legacyLedger.parse(value.ledger) : undefined);
   return {
+    ...finance,
+    boards: value.boards,
     revision: Number(result.revision),
-    ...(Array.isArray(stored)
-      ? { boards: stored, ledger: emptyLedger }
-      : stored),
   };
 }

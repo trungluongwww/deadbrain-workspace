@@ -1,34 +1,31 @@
-import { FileSpreadsheet, Upload, ChevronRight } from "lucide-react";
-import { useState, useRef } from "react";
-import { assets } from "@/config/navigation";
+import { Upload } from "lucide-react";
+import { useRef, useState } from "react";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { importLedger } from "@/utils/importLedger";
-import type { Ledger } from "@/utils/ledger";
-import styles from "../index.module.css";
+import { migrate } from "@/utils/ledger";
+import styles from "@/components/finance/finance.module.css";
 
-type Props = {
-  ledger: Ledger;
-  onImport: (data: Ledger) => void;
+export default function AssetsHeader({
+  children,
+  onImport,
+}: {
   children: React.ReactNode;
-};
-export default function AssetsHeader({ ledger, onImport, children }: Props) {
-  const [preview, setPreview] = useState<Ledger>();
-  const [message, setMessage] = useState("");
-  const picker = useRef<HTMLInputElement>(null);
-  const hasData = Boolean(
-    ledger.snapshots.length ||
-    ledger.transactions.length ||
-    Object.keys(ledger.years).length ||
-    ledger.notes,
-  );
+  onImport: () => void;
+}) {
+  const { data, update } = useWorkspace();
+  const [preview, setPreview] =
+    useState<Awaited<ReturnType<typeof importLedger>>>();
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const picker = useRef<HTMLInputElement>(null);
   async function load(file: File) {
     setLoading(true);
-    setMessage("");
+    setError("");
     try {
       setPreview(await importLedger(await file.arrayBuffer()));
-    } catch (error) {
-      setMessage(
-        "Không đọc được file. " + (error instanceof Error ? error.message : ""),
+    } catch (err) {
+      setError(
+        "Không đọc được tệp. " + (err instanceof Error ? err.message : ""),
       );
     } finally {
       setLoading(false);
@@ -37,80 +34,81 @@ export default function AssetsHeader({ ledger, onImport, children }: Props) {
   return (
     <>
       <div className="heading">
-        <h1>{assets.title}</h1>
-        <input
-          hidden
-          ref={picker}
-          type="file"
-          accept=".xlsx"
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void load(file);
-            e.target.value = "";
-          }}
-        />
-        <button
-          className={styles.upload}
-          disabled={loading}
-          onClick={() => picker.current?.click()}
-        >
-          <Upload size={16} />
-          {loading ? "Đang đọc…" : "Nhập Excel"}
-        </button>
+        <h1>Tài sản</h1>
+        <div className={styles.actions}>
+          <input
+            type="file"
+            hidden
+            ref={picker}
+            accept=".xlsx"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void load(file);
+              e.target.value = "";
+            }}
+          />
+          <button
+            className={styles.upload}
+            disabled={loading}
+            onClick={() => picker.current?.click()}
+          >
+            <Upload size={16} />
+            {loading ? "Đang đọc…" : "Nhập Excel"}
+          </button>
+          {children}
+        </div>
       </div>
-      {message && <p role="alert">{message}</p>}
+      {error && <p role="alert">{error}</p>}
       {preview && (
         <div className="veil">
-          <div className="modal" role="dialog">
-            <h2>Xem trước dữ liệu</h2>
-            <p>
-              {preview.transactions.length} giao dịch ·{" "}
-              {preview.snapshots.length} snapshot ·{" "}
+          <form
+            className="modal"
+            role="dialog"
+            aria-label="Nhập Excel"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const form = new FormData(e.currentTarget);
+              const assets = form.has("assets"),
+                expenses = form.has("expenses");
+              if (!assets && !expenses) return alert("Chọn phần cần nhập.");
+              const next = migrate(preview, data.settings);
+              update({
+                ...(assets
+                  ? { ledger: next.ledger, settings: next.settings }
+                  : {}),
+                ...(expenses ? { expenses: next.expenses } : {}),
+              });
+              setPreview(undefined);
+              if (assets) onImport();
+            }}
+          >
+            <h2>Xem trước dữ liệu Excel</h2>
+            <p role="alert">
+              Toàn bộ dữ liệu của từng phần được chọn sẽ bị thay thế.
+            </p>
+            <label className={styles.choice}>
+              <input type="checkbox" name="assets" />
+              Tài sản · {preview.transactions.length} giao dịch ·{" "}
+              {preview.snapshots.length} mốc định giá
+            </label>
+            <label className={styles.choice}>
+              <input type="checkbox" name="expenses" />
+              Chi phí ·{" "}
               {
                 Object.values(preview.years)
                   .flat()
-                  .filter((v) => v != null).length
+                  .filter((n) => n != null).length
               }{" "}
-              tháng có số liệu
-            </p>
-            <p>
-              Các năm {Object.keys(preview.years).join(", ")} ·{" "}
-              {preview.notes ? "Có ghi chú" : "Chưa có ghi chú"}
-            </p>
-            {hasData && (
-              <p role="alert">
-                Nhập file sẽ thay thế toàn bộ dữ liệu trong ba tab Tài sản.
-              </p>
-            )}
+              tháng · {preview.notes ? "Có" : "Không có"} ghi chú
+            </label>
             <footer>
-              <button onClick={() => setPreview(undefined)}>Hủy</button>
-              <button
-                className="primary"
-                onClick={() => {
-                  onImport(preview);
-                  setPreview(undefined);
-                }}
-              >
-                {hasData ? "Thay thế dữ liệu" : "Nhập dữ liệu"}
+              <button type="button" onClick={() => setPreview(undefined)}>
+                Hủy
               </button>
+              <button className="primary">Thay thế phần đã chọn</button>
             </footer>
-          </div>
+          </form>
         </div>
-      )}
-      {children}
-      {!hasData && (
-        <button
-          className={styles.welcome}
-          onClick={() => picker.current?.click()}
-          disabled={loading}
-        >
-          <FileSpreadsheet size={27} />
-          <span>
-            <b>Nhập từ Asset snapshot.xlsx</b>
-            <small>Xem trước cả ba tab hoặc bắt đầu nhập bên dưới.</small>
-          </span>
-          <ChevronRight size={18} />
-        </button>
       )}
     </>
   );

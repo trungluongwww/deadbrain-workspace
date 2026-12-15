@@ -1,7 +1,14 @@
-import { useRef, useState, useEffect, useCallback } from "react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 import type { Workspace } from "@/utils/workspace";
 import { save } from "@/repositories/workspaceRepository";
-export function useWorkspace(initial: Workspace) {
+export function useWorkspaceState(initial: Workspace) {
   const [data, setData] = useState(initial);
   const [status, setStatus] = useState("");
   const [retry, setRetry] = useState(0);
@@ -47,13 +54,19 @@ export function useWorkspace(initial: Workspace) {
     };
   }, [flush]);
   return {
-    boards: data.boards,
-    ledger: data.ledger,
-    setBoards: (boards: Workspace["boards"]) =>
-      setData((prev) => ({ ...prev, boards })),
-    setLedger: (ledger: Workspace["ledger"]) =>
-      setData((prev) => ({ ...prev, ledger })),
+    data,
+    update: (
+      patch: Partial<Pick<Workspace, "ledger" | "expenses" | "settings">>,
+    ) => setData((prev) => ({ ...prev, ...patch })),
     status,
     retry: () => setRetry((n) => n + 1),
   };
+}
+export const WorkspaceContext = createContext<ReturnType<
+  typeof useWorkspaceState
+> | null>(null);
+export function useWorkspace() {
+  const workspace = useContext(WorkspaceContext);
+  if (!workspace) throw Error("Missing workspace");
+  return workspace;
 }

@@ -1,81 +1,138 @@
-import { Check } from "lucide-react";
+import type { GetServerSidePropsContext } from "next";
 import { useRouter } from "next/router";
-import { useState } from "react";
-import { assets } from "@/config/navigation";
+import { Fragment, useState } from "react";
+import { ArrowLeft, Plus, Pencil, Star } from "lucide-react";
+import FinanceLayout from "@/components/finance/FinanceLayout";
+import styles from "@/components/finance/finance.module.css";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import Layout from "@/layouts/layout";
-import { read } from "@/server/database";
-import type { Workspace } from "@/utils/workspace";
-import Expenses from "./components/Expenses";
+import { financeProps } from "@/server/financeProps";
+import { timeline, type Wallet } from "@/utils/ledger";
+import { day } from "@/utils/workspace";
 import AssetsHeader from "./components/AssetsHeader";
-import Records from "./components/Records";
-import styles from "./index.module.css";
+import WalletOverview from "./components/WalletOverview";
+import WalletForm from "./components/WalletForm";
+import SnapshotChart from "./components/SnapshotChart";
+import Transactions from "./components/Transactions";
+import Snapshots from "./components/Snapshots";
 
-export function getServerSideProps() {
-  return { props: { initial: read() } };
+export function getServerSideProps({ query }: GetServerSidePropsContext) {
+  if (query.tab === "expenses")
+    return { redirect: { destination: "/expenses", permanent: false } };
+  return financeProps();
 }
-
-export default function AssetsPage({ initial }: { initial: Workspace }) {
+export default function AssetsPage() {
+  const {
+    data: { ledger },
+    update,
+  } = useWorkspace();
   const router = useRouter();
-  const { ledger, setLedger, status, retry } = useWorkspace(initial);
-  const [importVersion, setImportVersion] = useState(0);
-  const active =
-    assets.links.find((link) => link.id === router.query.tab) ??
-    assets.links[0];
+  const [editing, edit] = useState<Wallet | "new">();
+  const [version, reset] = useState(0);
+  const wallet = ledger.wallets.find((w) => w.id === router.query.wallet);
+  const isDefault = wallet && wallet.id === ledger.defaultWalletId;
+  const all = !wallet && router.query.tab === "transactions";
+  const today = day();
+  const points = wallet ? timeline(ledger, wallet) : null;
+  function navigate(tab?: string, id = wallet?.id) {
+    void router.push(
+      {
+        pathname: "/assets",
+        query: { ...(id && { wallet: id }), ...(tab && { tab }) },
+      },
+      undefined,
+      { shallow: true },
+    );
+  }
   return (
-    <Layout
-      title={assets.title}
-      headerActions={
-        status === "Đang lưu…"
-          ? status
-          : !status && (
-              <>
-                <Check size={15} />
-                Đã lưu
-              </>
-            )
-      }
-    >
-      {status && status !== "Đang lưu…" && (
-        <button className="error" onClick={retry}>
-          {status} · Thử lại
-        </button>
-      )}
-      <section className={styles.finance}>
-        <AssetsHeader
-          ledger={ledger}
-          onImport={(data) => {
-            setLedger(data);
-            setImportVersion((v) => v + 1);
-            void router.replace(assets.href, undefined, { shallow: true });
-          }}
-        >
-          <div className={styles.tabs}>
-            {assets.links.map(({ title, href, icon: Icon, id }) => (
-              <button
-                key={id}
-                aria-pressed={active.id === id}
-                onClick={() =>
-                  void router.push(href, undefined, { shallow: true })
-                }
-              >
-                <Icon size={17} />
-                {title}
+    <FinanceLayout title="Tài sản">
+      {wallet && points ? (
+        <Fragment key={"detail:" + wallet.id}>
+          <div className="heading">
+            <button onClick={() => navigate(undefined, "")}>
+              <ArrowLeft size={16} />
+              Tất cả ví
+            </button>
+            <div className={styles.actions}>
+              {!wallet.archived && (
+                <button
+                  className={styles.upload}
+                  aria-pressed={isDefault}
+                  onClick={() =>
+                    update({
+                      ledger: {
+                        ...ledger,
+                        defaultWalletId: isDefault ? null : wallet.id,
+                      },
+                    })
+                  }
+                >
+                  <Star size={16} fill={isDefault ? "currentColor" : "none"} />
+                  {isDefault ? "Bỏ mặc định" : "Đặt làm mặc định"}
+                </button>
+              )}
+              <button className={styles.upload} onClick={() => edit(wallet)}>
+                <Pencil size={15} />
+                Chỉnh sửa ví
               </button>
-            ))}
+            </div>
           </div>
-        </AssetsHeader>
-        {active.id === "expenses" ? (
-          <Expenses ledger={ledger} save={setLedger} />
-        ) : (
-          <Records
-            key={active.href + importVersion}
-            ledger={ledger}
-            save={setLedger}
-            tx={active.id === "transactions"}
+          <div className="heading">
+            <h1>
+              {wallet.name}
+              {wallet.archived ? " · Đã lưu trữ" : ""}
+            </h1>
+          </div>
+          <SnapshotChart
+            series={points.series.filter((p) => p.date <= today)}
           />
-        )}
-      </section>
-    </Layout>
+          <Snapshots wallet={wallet} points={points} />
+          <Transactions wallet={wallet} />
+        </Fragment>
+      ) : (
+        <Fragment key="overview">
+          <AssetsHeader
+            onImport={() => {
+              reset((v) => v + 1);
+              navigate();
+            }}
+          >
+            <button className="primary" onClick={() => edit("new")}>
+              <Plus size={16} />
+              Thêm ví
+            </button>
+          </AssetsHeader>
+          <div className={styles.tabs}>
+            <button aria-pressed={!all} onClick={() => navigate()}>
+              Tổng quan
+            </button>
+            <button aria-pressed={all} onClick={() => navigate("transactions")}>
+              Giao dịch
+            </button>
+          </div>
+          {!ledger.wallets.length ? (
+            <article>
+              <h2>Tạo ví đầu tiên</h2>
+              <p>
+                Đặt tên ví và nhập số dư ban đầu để theo dõi dòng tiền và giá
+                trị tài sản.
+              </p>
+              <button className="primary" onClick={() => edit("new")}>
+                Tạo ví
+              </button>
+            </article>
+          ) : all ? (
+            <Transactions key={version} />
+          ) : (
+            <WalletOverview open={(id) => navigate(undefined, id)} />
+          )}
+        </Fragment>
+      )}
+      {editing && (
+        <WalletForm
+          wallet={editing === "new" ? undefined : editing}
+          close={() => edit(undefined)}
+        />
+      )}
+    </FinanceLayout>
   );
 }

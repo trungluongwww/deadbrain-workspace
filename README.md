@@ -7,10 +7,11 @@ Deadbrain là ứng dụng web cá nhân để viết ghi chú, theo dõi tài s
 - **Todo List** tại `/todos` hỗ trợ thêm, sửa, lọc và kéo thả công việc. Dùng phím ↑ ↓ khi chọn tay nắm để đổi thứ tự. Hạn hoàn thành theo giờ trên máy. Sau khi mở ứng dụng, nhấn **Bật và thử chuông** nếu trình duyệt chặn âm thanh. Khi có việc quá hạn, chuông lặp mỗi 5 giây trên mọi trang của ứng dụng đến khi bạn đánh dấu xong hoặc dời hạn tất cả các việc quá hạn. Cần giữ ứng dụng mở và thiết bị hoạt động để nghe chuông.
 
 - **Ghi chú** tại `/notes` hỗ trợ soạn văn bản có định dạng, vẽ tay, tạo hình và xóa từng nét. Nội dung và nét vẽ được tự động lưu. Nét vẽ giữ nguyên vị trí trên trang khi văn bản dịch chuyển.
-- **Giao dịch** ghi thu và chi theo ví, lọc lịch sử và sửa hoặc xóa giao dịch. Khi chuyển tiền giữa hai ví, ghi một khoản chi ở ví nguồn và một khoản thu ở ví đích.
-- **Snapshot** theo dõi giá trị thị trường, vốn ròng của ví Stock và lãi/lỗ theo từng mốc. Biểu đồ hỗ trợ các khoảng 1M, 3M, 6M, YTD và 1Y tính đến ngày snapshot mới nhất.
-- **Chi tiêu** ghi số tiền từng tháng theo năm và lưu ghi chú chung. Nhập trực tiếp vào ô tháng, dùng Tab để lưu hoặc xóa trống để bỏ giá trị.
-- **Nhập Excel** tại `/assets` cho phép xem trước tệp `.xlsx` theo mẫu Asset snapshot. Sau khi xác nhận, ứng dụng thay dữ liệu của cả ba tab Tài sản. Các chỉnh sửa sau đó được lưu vào SQLite và tệp Excel gốc giữ nguyên.
+- **Tài sản** tại `/assets` hiển thị tổng số dư và từng ví, kể cả ví đã lưu trữ. Chọn **Thêm ví**, nhập ngày bắt đầu và số dư ban đầu. Mở một ví để xem biểu đồ, số dư, vốn ròng, lãi/lỗ, lịch sử giao dịch và chốt số dư cuối ngày. Chọn **Đặt làm mặc định** để hiển thị biểu đồ của ví đó trên Tổng quan. Bỏ mặc định hoặc lưu trữ ví sẽ ẩn biểu đồ này. Dùng tab **Giao dịch** để ghi tiền vào hoặc ra và lọc lịch sử theo ví, tháng, từ khóa.
+- **Biến động tài sản** trong từng ví cho phép nhập số dư cuối ngày, lý do và ghi chú. Số dư chốt đã bao gồm giao dịch cùng ngày. Sau mốc đó, ứng dụng cộng các dòng tiền phát sinh để tính số dư hiện tại. Chọn lại ngày đã chốt để chỉnh sửa. Nếu dữ liệu cũ có nhiều mốc cùng ngày, mốc cuối quyết định số dư. Lãi/lỗ bằng số dư trừ vốn ròng (số dư ban đầu cộng dòng tiền ròng). Tỷ lệ lãi/lỗ chia cho số dư như phiên bản cũ.
+- **Chi phí** tại `/expenses` là sổ riêng. Nhập tổng từng tháng theo năm, dùng Tab để lưu hoặc xóa trống để bỏ giá trị. Ghi chú dùng chung cho các năm. Chi phí và dòng tiền trong ví không tự cập nhật lẫn nhau.
+- **Cài đặt** tại `/settings` quản lý danh mục giao dịch và lý do biến động. Có thể đổi tên, sắp xếp, tắt hoặc bật lại lựa chọn. Chỉ xóa được lựa chọn chưa dùng.
+- **Nhập Excel** tại `/assets` hỗ trợ tệp .xlsx theo mẫu cũ gồm ba sheet Transactions, Snapshot và Chi tiêu. Xem trước và chọn phần muốn thay thế (Tài sản, Chi phí hoặc cả hai). Tệp gốc giữ nguyên. Snapshot cũ được gắn với ví Stock. Hãy sao lưu SQLite trước khi nâng cấp hoặc nhập lại dữ liệu. Dữ liệu phiên bản cũ được chuyển đổi khi đọc và lưu ở định dạng mới khi chỉnh sửa.
 - **Điều hướng nhanh** bằng `Ctrl+K` để tìm và mở một mục trong ứng dụng. Số tiền trong Tài sản được hiển thị bằng VND.
 
 ## Cách chạy
@@ -36,7 +37,7 @@ npm ci
 npm run dev
 ```
 
-Mở [Deadbrain](http://note.local:3008). Nhấn `Ctrl+C` trong terminal để dừng. Dùng `npm run check` để kiểm tra TypeScript. Để chạy bản build, dùng `npm run build` rồi `npm start`.
+Mở [Deadbrain](http://note.local:3008). Nhấn `Ctrl+C` trong terminal để dừng. Dùng `npm run check` để kiểm tra TypeScript và `node --test tests/finance.test.mjs` để kiểm tra tính số dư và chuyển đổi dữ liệu trên Node.js 24. Để chạy bản build, dùng `npm run build` rồi `npm start`.
 
 ## Cấu trúc dự án
 
@@ -44,7 +45,7 @@ Deadbrain dùng Next.js Pages Router, React, TypeScript và SQLite qua `node:sql
 
 | Đường dẫn | Vai trò |
 | --- | --- |
-| `src/pages/assets/` | Trang Tài sản và các thành phần giao dịch, snapshot, chi tiêu |
+| `src/pages/assets/` | Quản lý ví, giao dịch và biến động tài sản |\n| `src/pages/expenses/`, `src/pages/settings/` | Chi phí và Cài đặt |
 | `src/pages/notes/` | Trang Ghi chú, trình soạn thảo và công cụ vẽ |
 | `src/pages/api/` | API ghi chú và dữ liệu workspace |
 | `src/layouts/`, `src/config/navigation.ts` | Bố cục, thanh bên và điều hướng bằng `Ctrl+K` |

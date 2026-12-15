@@ -2,6 +2,7 @@
   display: none;
 }
 .finance {
+  overflow-wrap: anywhere;
   min-width: 0;
   font-variant-numeric: tabular-nums;
 }
@@ -18,8 +19,7 @@
   color: #a23b28;
 }
 .upload,
-.toolbar button,
-.balances button {
+.toolbar button {
   padding: 10px 14px;
   background: white;
   border: 1px solid var(--line);
@@ -28,7 +28,6 @@
 .tabs,
 .toolbar,
 .stats,
-.balances,
 .fields {
   display: flex;
   align-items: center;
@@ -49,24 +48,6 @@
 .tabs button[aria-pressed="true"] {
   color: var(--accent);
   border-color: var(--accent);
-}
-.welcome {
-  width: 100%;
-  background: #e8f3ea;
-  color: #22573e;
-  padding: 20px;
-  border-radius: 14px;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-.welcome span {
-  flex: 1;
-}
-.welcome small {
-  display: block;
-  color: #52735e;
-  margin-top: 6px;
-  line-height: 1.5;
 }
 .editor,
 .months,
@@ -265,8 +246,7 @@
     margin-inline: -12px;
   }
 }
-.chart,
-.balances {
+.chart {
   margin-bottom: 20px;
   font-size: 12px;
 }
@@ -276,8 +256,7 @@
   gap: 18px;
   margin-bottom: 12px;
 }
-.stats b,
-.balances b {
+.stats b {
   display: block;
   font-size: clamp(16px, 1.4vw, 21px);
   margin-top: 6px;
@@ -291,17 +270,6 @@
 }
 .stats div:last-child b:global(.green) {
   color: #178259;
-}
-.balances button {
-  display: block;
-  flex: 1 0 130px;
-}
-.balances button[aria-pressed="true"] {
-  background: #e3f1e7;
-  border-color: #4e8663;
-}
-.balances b {
-  font-size: 15px;
 }
 @media (max-width: 900px) {
   .months {
@@ -338,9 +306,7 @@
   .finance h1 {
     font-size: 26px;
   }
-  .finance .welcome {
-    padding: 15px;
-  }
+
   .finance input {
     font-size: 14px;
   }
@@ -353,4 +319,138 @@
   .months input {
     padding: 6px;
   }
+}
+.actions,
+.option,
+.card span,
+.finance footer,
+.finance :global(.heading) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.total {
+  display: grid;
+  gap: 8px;
+  background: linear-gradient(115deg, #174c39, #286c50);
+  color: #f1fff5;
+  border: 0;
+  padding: 26px;
+}
+.total strong {
+  font-size: clamp(24px, 3vw, 36px);
+  letter-spacing: -1px;
+}
+.total span {
+  font-size: 12px;
+  color: #d1e8d9;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 16px;
+}
+.card {
+  display: grid;
+  text-align: left;
+  gap: 9px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 20px;
+  min-width: 0;
+}
+.card:hover {
+  border-color: #65987c;
+  filter: none;
+}
+.card span {
+  font-weight: 550;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.card span svg:last-child {
+  margin-left: auto;
+}
+.card strong {
+  font-size: 21px;
+}
+.card > svg {
+  margin-top: 12px;
+}
+.finance .choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0;
+}
+.finance .choice input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.dialog label {
+  margin-top: 15px;
+}
+.dialog input {
+  margin-top: 0;
+}
+.inputs {
+  display: contents;
+}
+.option {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.option b {
+  flex: 1;
+  min-width: 90px;
+}
+.option button {
+  padding: 6px;
+}
+.toolbar select {
+  width: auto;
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .tabs {
+    gap: 10px;
+  }
+  .tabs button {
+    flex: 1;
+    justify-content: center;
+  }
+  .option {
+    gap: 3px;
+  }
+  .option b {
+    flex-basis: 100%;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .finance .upload {
+    padding: 10px;
+  }
+  .finance footer {
+    font-size: 13px;
+  }
+}
+.upload[aria-pressed="true"] {
+  background: #e7f4ec;
+  color: var(--accent);
+  border-color: #a9ceb9;
+}
+.closes summary {
+  cursor: pointer;
+  font-weight: 550;
+  color: var(--accent);
+  width: fit-content;
+  padding: 6px 0;
+}
+.closes[open] {
+  margin-bottom: 24px;
 }

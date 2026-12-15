@@ -2,7 +2,7 @@ import {
   Wallet,
   NotebookPen,
   ListChecks,
-  ChartNoAxesCombined,
+  Settings,
   ArrowRightLeft,
   CalendarDays,
   type LucideIcon,
@@ -16,26 +16,20 @@ export const assets = {
   icon: Wallet,
   links: [
     {
-      id: "snapshot",
-      title: "Snapshot",
-      href: "/assets",
-      icon: ChartNoAxesCombined,
-    },
-    {
       id: "transactions",
       title: "Giao dịch",
       href: "/assets?tab=transactions",
       icon: ArrowRightLeft,
-    },
-    {
-      id: "expenses",
-      title: "Chi tiêu",
-      href: "/assets?tab=expenses",
-      icon: CalendarDays,
     },
   ],
 };
 
 export const notes = { title: "Ghi chú", href: "/notes", icon: NotebookPen };
 export const todos = { title: "Todo List", href: "/todos", icon: ListChecks };
-export const menuItems: MenuItem[] = [assets, notes, todos];
+export const expenses = {
+  title: "Chi phí",
+  href: "/expenses",
+  icon: CalendarDays,
+};
+export const settings = { title: "Cài đặt", href: "/settings", icon: Settings };
+export const menuItems: MenuItem[] = [assets, expenses, todos, notes, settings];

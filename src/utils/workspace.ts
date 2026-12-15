@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ledgerSchema } from "./ledger";
+import { financeSchema } from "./ledger";
 export const kinds = [
   "tracker",
   "note",
@@ -33,8 +33,7 @@ const block = z.object({
   body: z.string(),
   entries: z.array(entry),
 });
-export const schema = z.object({
-  ledger: ledgerSchema,
+export const schema = financeSchema.safeExtend({
   revision: z.int().nonnegative(),
   boards: z
     .array(z.object({ id: title, title, blocks: z.array(block) }))

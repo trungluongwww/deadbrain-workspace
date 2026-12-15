@@ -7,11 +7,11 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method !== "PUT") return res.status(405).end();
   const result = schema.safeParse(req.body);
   if (!result.success) return res.status(400).end();
-  const { boards, revision, ledger } = result.data;
+  const { revision, ...workspace } = result.data;
   const change = database()
     .prepare(
       "UPDATE workspace SET boards=?,revision=revision+1 WHERE id=1 AND revision=?",
     )
-    .run(JSON.stringify({ boards, ledger }), revision);
+    .run(JSON.stringify(workspace), revision);
   return res.status(change.changes ? 204 : 409).end();
 }

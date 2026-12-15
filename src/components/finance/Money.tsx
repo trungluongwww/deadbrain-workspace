@@ -6,12 +6,14 @@ export default function Money({
   optional = false,
   placeholder = "0",
   onCommit,
+  onValue,
 }: {
   value?: number | null;
   name: string;
   optional?: boolean;
   placeholder?: string;
   onCommit?: (n: number | null) => void;
+  onValue?: (n: number | null) => void;
 }) {
   const [text, setText] = useState(value == null ? "" : fmt(value));
   return (
@@ -28,6 +30,7 @@ export default function Money({
         const raw = e.target.value.replace(/[.\s₫]/g, "");
         if (!/^-?\d{0,15}$/.test(raw)) return;
         setText(raw === "" || raw === "-" ? raw : fmt(Number(raw)));
+        onValue?.(raw === "" || raw === "-" ? null : Number(raw));
       }}
       onBlur={(e) => {
         if (onCommit) {
