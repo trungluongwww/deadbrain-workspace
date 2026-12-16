@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { financeSchema } from "./ledger";
+import { randomUuid } from "./randomId";
 export const kinds = [
   "tracker",
   "note",
@@ -48,8 +49,8 @@ export function day(offset = 0) {
   return date.toLocaleDateString("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 }
 export function createBlock(kind: Kind, title: string, unit = ""): Block {
-  return { id: crypto.randomUUID(), kind, title, unit, body: "", entries: [] };
+  return { id: randomUuid(), kind, title, unit, body: "", entries: [] };
 }
 export function row(label = "", value = 0, offset = 0, done = false): Entry {
-  return { id: crypto.randomUUID(), label, value, date: day(offset), done };
+  return { id: randomUuid(), label, value, date: day(offset), done };
 }

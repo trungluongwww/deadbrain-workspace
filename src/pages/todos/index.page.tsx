@@ -11,12 +11,14 @@ import {
   Check,
   X,
   CalendarPlus,
+  CalendarDays,
 } from "lucide-react";
+import Calendar from "./Calendar";
 import Layout from "@/layouts/layout";
 import { todos } from "@/config/navigation";
 import { useTodos } from "@/hooks/useTodos";
 import { randomId } from "@/utils/randomId";
-import { overdue, type Todo } from "@/utils/todos";
+import { monthTasks, overdue, type Todo } from "@/utils/todos";
 import styles from "./index.module.css";
 
 function localTime(ms: number) {
@@ -32,7 +34,7 @@ function TaskForm({
 }: {
   task?: Todo;
   close?: () => void;
-  onAdd?: () => void;
+  onAdd?: (deadline: number | null) => void;
 }) {
   const { tasks, save, saving, loaded, now } = useTodos();
   const [title, setTitle] = useState(task?.title ?? "");
@@ -63,7 +65,7 @@ function TaskForm({
       setTitle("");
       setTime("");
       close?.();
-      onAdd?.();
+      onAdd?.(deadline);
     }
   }
   return (
@@ -116,7 +118,22 @@ export default function Todos() {
     "Quá hạn": tasks.filter((t) => overdue(t, now)),
     "Đã xong": tasks.filter((t) => t.done),
   };
-  const visible = filters[filter];
+  const [calendar, setCalendar] = useState(true);
+  const [month, setMonth] = useState(() => new Date());
+  const [day, setDay] = useState<number>();
+  const agenda = useRef<HTMLDivElement>(null);
+  const schedule =
+    calendar && loaded ? monthTasks(filters[filter], month) : null;
+  const visible = schedule
+    ? day
+      ? schedule.days[day - 1]
+      : schedule.days.flat().concat(schedule.undated)
+    : filters[filter];
+  function changeMonth(date: Date) {
+    setMonth(date);
+    setDay(undefined);
+    setEdit("");
+  }
   function move(from: string, to?: string) {
     const ids = visible.map((t) => t.id);
     const a = ids.indexOf(from),
@@ -176,11 +193,25 @@ export default function Todos() {
                 Đánh dấu xong hoặc dời hạn cho từng việc để dừng chuông.
               </div>
             </div>
-            <button onClick={() => setFilter("Quá hạn")}>Xem ngay</button>
+            <button
+              onClick={() => {
+                setCalendar(false);
+                setEdit("");
+                setFilter("Quá hạn");
+              }}
+            >
+              Xem ngay
+            </button>
           </div>
         )}
         <div className={styles.composer}>
-          <TaskForm onAdd={() => setFilter("Tất cả")} />
+          <TaskForm
+            onAdd={(deadline) => {
+              setFilter("Tất cả");
+              if (calendar)
+                changeMonth(deadline === null ? month : new Date(deadline));
+            }}
+          />
           <div className={styles.tip}>
             <Clock3 size={14} /> Đặt ngày giờ để được nhắc mỗi 5 giây khi quá
             hạn. Có thể để trống.
@@ -206,163 +237,208 @@ export default function Todos() {
               <span>{items.length}</span>
             </button>
           ))}
-        </div>
-        {!visible.length ? (
-          <div className={styles.empty}>
-            <ListChecks size={36} />
-            <strong>
-              {!loaded
-                ? error
-                  ? "Chưa tải được công việc"
-                  : "Đang tải…"
-                : tasks.length
-                  ? "Không có việc trong mục này"
-                  : "Chưa có công việc"}
-            </strong>
-            {loaded &&
-              !tasks.length &&
-              "Nhập việc đầu tiên ở trên rồi nhấn Enter."}
+          <div
+            className={styles.views}
+            role="group"
+            aria-label="Chế độ hiển thị"
+          >
+            <button aria-pressed={calendar} onClick={() => setCalendar(true)}>
+              <CalendarDays size={16} /> Lịch
+            </button>
+            <button aria-pressed={!calendar} onClick={() => setCalendar(false)}>
+              <ListChecks size={16} /> Danh sách
+            </button>
           </div>
-        ) : (
-          <ul className={styles.list} ref={list}>
-            {visible.map((t, index) => {
-              const lateTask = overdue(t, now);
-              return (
-                <li
-                  key={t.id}
-                  data-id={t.id}
-                  data-late={lateTask}
-                  data-drag={drag === t.id}
-                  data-target={
-                    target === t.id && drag !== target
-                      ? visible.findIndex((v) => v.id === drag) < index
-                        ? "after"
-                        : "before"
-                      : ""
-                  }
-                >
-                  {edit === t.id ? (
-                    <TaskForm task={t} close={() => setEdit("")} />
-                  ) : (
-                    <>
-                      <button
-                        className={styles.grip}
-                        disabled={saving}
-                        aria-label={"Sắp xếp " + t.title}
-                        title="Kéo thả hoặc dùng phím ↑ ↓"
-                        onKeyDown={(e) => {
-                          if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                            e.preventDefault();
-                            move(
-                              t.id,
-                              visible[index + (e.key === "ArrowUp" ? -1 : 1)]
-                                ?.id,
-                            );
-                          }
-                        }}
-                        onPointerDown={(e) => {
-                          if (!e.isPrimary || e.button !== 0) return;
-                          e.currentTarget.setPointerCapture(e.pointerId);
-                          setDrag(t.id);
-                          setTarget(t.id);
-                        }}
-                        onPointerMove={(e) => {
-                          if (!e.currentTarget.hasPointerCapture(e.pointerId))
-                            return;
-                          const y = e.clientY;
-                          if (y < 60 || y > innerHeight - 60)
-                            window.scrollBy(0, y < 60 ? -18 : 18);
-                          const rows = list.current?.querySelectorAll("li");
-                          const row =
-                            rows &&
-                            Array.from(rows).find(
-                              (r) => r.getBoundingClientRect().bottom >= y,
-                            );
-                          setTarget(row?.dataset.id ?? visible.at(-1)?.id);
-                        }}
-                        onPointerUp={(e) => {
-                          if (e.currentTarget.hasPointerCapture(e.pointerId))
-                            move(t.id, target);
-                        }}
-                        onLostPointerCapture={() => {
-                          setDrag(undefined);
-                          setTarget(undefined);
-                        }}
-                      >
-                        <GripVertical size={18} />
-                      </button>
-                      <input
-                        type="checkbox"
-                        checked={t.done}
-                        aria-label={"Hoàn thành " + t.title}
-                        disabled={saving}
-                        onChange={() => update({ ...t, done: !t.done })}
-                      />
-                      <div className={styles.details}>
+        </div>
+        {schedule && (
+          <Calendar
+            month={month}
+            days={schedule.days}
+            selected={day}
+            now={now}
+            onMonth={changeMonth}
+            onDay={(value) => {
+              setDay(value);
+              setEdit("");
+              if (value)
+                requestAnimationFrame(() =>
+                  agenda.current?.scrollIntoView({ block: "nearest" }),
+                );
+            }}
+          />
+        )}
+        <div ref={agenda}>
+          {!visible.length ? (
+            <div className={styles.empty}>
+              <ListChecks size={36} />
+              <strong>
+                {!loaded
+                  ? error
+                    ? "Chưa tải được công việc"
+                    : "Đang tải…"
+                  : schedule && tasks.length
+                    ? day
+                      ? "Không có việc phù hợp trong ngày này"
+                      : "Không có việc phù hợp trong tháng này"
+                    : tasks.length
+                      ? "Không có việc trong mục này"
+                      : "Chưa có công việc"}
+              </strong>
+              {loaded &&
+                !tasks.length &&
+                "Nhập việc đầu tiên ở trên rồi nhấn Enter."}
+            </div>
+          ) : (
+            <ul className={styles.list} ref={list}>
+              {visible.map((t, index) => {
+                const lateTask = overdue(t, now);
+                return (
+                  <li
+                    key={t.id}
+                    data-id={t.id}
+                    data-late={lateTask}
+                    data-drag={drag === t.id}
+                    data-target={
+                      target === t.id && drag !== target
+                        ? visible.findIndex((v) => v.id === drag) < index
+                          ? "after"
+                          : "before"
+                        : ""
+                    }
+                  >
+                    {edit === t.id ? (
+                      <TaskForm task={t} close={() => setEdit("")} />
+                    ) : (
+                      <>
+                        {!calendar && (
+                          <button
+                            className={styles.grip}
+                            disabled={saving}
+                            aria-label={"Sắp xếp " + t.title}
+                            title="Kéo thả hoặc dùng phím ↑ ↓"
+                            onKeyDown={(e) => {
+                              if (
+                                e.key === "ArrowUp" ||
+                                e.key === "ArrowDown"
+                              ) {
+                                e.preventDefault();
+                                move(
+                                  t.id,
+                                  visible[
+                                    index + (e.key === "ArrowUp" ? -1 : 1)
+                                  ]?.id,
+                                );
+                              }
+                            }}
+                            onPointerDown={(e) => {
+                              if (!e.isPrimary || e.button !== 0) return;
+                              e.currentTarget.setPointerCapture(e.pointerId);
+                              setDrag(t.id);
+                              setTarget(t.id);
+                            }}
+                            onPointerMove={(e) => {
+                              if (
+                                !e.currentTarget.hasPointerCapture(e.pointerId)
+                              )
+                                return;
+                              const y = e.clientY;
+                              if (y < 60 || y > innerHeight - 60)
+                                window.scrollBy(0, y < 60 ? -18 : 18);
+                              const rows = list.current?.querySelectorAll("li");
+                              const row =
+                                rows &&
+                                Array.from(rows).find(
+                                  (r) => r.getBoundingClientRect().bottom >= y,
+                                );
+                              setTarget(row?.dataset.id ?? visible.at(-1)?.id);
+                            }}
+                            onPointerUp={(e) => {
+                              if (
+                                e.currentTarget.hasPointerCapture(e.pointerId)
+                              )
+                                move(t.id, target);
+                            }}
+                            onLostPointerCapture={() => {
+                              setDrag(undefined);
+                              setTarget(undefined);
+                            }}
+                          >
+                            <GripVertical size={18} />
+                          </button>
+                        )}
+                        <input
+                          type="checkbox"
+                          checked={t.done}
+                          aria-label={"Hoàn thành " + t.title}
+                          disabled={saving}
+                          onChange={() => update({ ...t, done: !t.done })}
+                        />
+                        <div className={styles.details}>
+                          <button
+                            className={t.done ? styles.done : ""}
+                            onClick={() => setEdit(t.id)}
+                          >
+                            {t.title}
+                          </button>
+                          {t.deadline !== null && (
+                            <span>
+                              <Clock3 size={13} />
+                              {lateTask && "Quá hạn · "}
+                              {new Date(t.deadline).toLocaleString("vi-VN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                                day: "2-digit",
+                                month: "2-digit",
+                                year: "numeric",
+                              })}
+                            </span>
+                          )}
+                        </div>
+                        {lateTask && (
+                          <button
+                            className={styles.delay}
+                            disabled={saving}
+                            title="Dời hạn 15 phút tính từ bây giờ"
+                            onClick={() =>
+                              update({
+                                ...t,
+                                deadline: Date.now() + 15 * 60000,
+                              })
+                            }
+                          >
+                            <CalendarPlus size={15} />
+                            +15 phút
+                          </button>
+                        )}
                         <button
-                          className={t.done ? styles.done : ""}
+                          aria-label={"Sửa " + t.title}
+                          title="Sửa việc và hạn"
                           onClick={() => setEdit(t.id)}
                         >
-                          {t.title}
+                          <Pencil size={16} />
                         </button>
-                        {t.deadline !== null && (
-                          <span>
-                            <Clock3 size={13} />
-                            {lateTask && "Quá hạn · "}
-                            {new Date(t.deadline).toLocaleString("vi-VN", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                              day: "2-digit",
-                              month: "2-digit",
-                              year: "numeric",
-                            })}
-                          </span>
+                        {!lateTask && (
+                          <button
+                            disabled={saving}
+                            aria-label={"Xóa " + t.title}
+                            title="Xóa việc"
+                            onClick={() => {
+                              if (confirm("Xóa công việc “" + t.title + "”?"))
+                                void save(tasks.filter((v) => v.id !== t.id));
+                            }}
+                          >
+                            <Trash2 size={16} />
+                          </button>
                         )}
-                      </div>
-                      {lateTask && (
-                        <button
-                          className={styles.delay}
-                          disabled={saving}
-                          title="Dời hạn 15 phút tính từ bây giờ"
-                          onClick={() =>
-                            update({
-                              ...t,
-                              deadline: Date.now() + 15 * 60000,
-                            })
-                          }
-                        >
-                          <CalendarPlus size={15} />
-                          +15 phút
-                        </button>
-                      )}
-                      <button
-                        aria-label={"Sửa " + t.title}
-                        title="Sửa việc và hạn"
-                        onClick={() => setEdit(t.id)}
-                      >
-                        <Pencil size={16} />
-                      </button>
-                      {!lateTask && (
-                        <button
-                          disabled={saving}
-                          aria-label={"Xóa " + t.title}
-                          title="Xóa việc"
-                          onClick={() => {
-                            if (confirm("Xóa công việc “" + t.title + "”?"))
-                              void save(tasks.filter((v) => v.id !== t.id));
-                          }}
-                        >
-                          <Trash2 size={16} />
-                        </button>
-                      )}
-                    </>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {visible.length > 1 && (
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        {!calendar && visible.length > 1 && (
           <div className={styles.tip}>
             <GripVertical size={15} /> Kéo tay nắm để đổi thứ tự hoặc dùng phím
             ↑ ↓.

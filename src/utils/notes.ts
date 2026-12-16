@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { JSONContent } from "@tiptap/react";
+import { randomUuid } from "./randomId";
 
 export const canvasWidth = 760;
 const point = z.tuple([
@@ -61,7 +62,7 @@ export type Note = {
 };
 export function newNote(): Note {
   return {
-    id: crypto.randomUUID(),
+    id: randomUuid(),
     revision: 0,
     title: "",
     doc: { type: "doc", content: [{ type: "paragraph" }] },

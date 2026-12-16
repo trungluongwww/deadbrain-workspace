@@ -18,3 +18,24 @@ export type TodoList = z.infer<typeof todoSchema>;
 export function overdue(task: Todo, now: number) {
   return !task.done && task.deadline !== null && task.deadline <= now;
 }
+
+export function monthTasks(tasks: Todo[], month: Date) {
+  const year = month.getFullYear();
+  const index = month.getMonth();
+  const days = Array.from(
+    { length: new Date(year, index + 1, 0).getDate() },
+    (): Todo[] => [],
+  );
+  const undated: Todo[] = [];
+  for (const task of tasks) {
+    if (task.deadline === null) {
+      undated.push(task);
+      continue;
+    }
+    const date = new Date(task.deadline);
+    if (date.getFullYear() === year && date.getMonth() === index)
+      days[date.getDate() - 1].push(task);
+  }
+  for (const day of days) day.sort((a, b) => a.deadline! - b.deadline!);
+  return { days, undated };
+}

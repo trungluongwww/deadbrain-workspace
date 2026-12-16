@@ -337,6 +337,11 @@
   resolved "https://registry.yarnpkg.com/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-16.5.1.tgz#4d9b6e08c3499f9b253f9693efa7ebfde7cd1cbb"
   integrity sha512-xWyqkDtS21d3PyKdQSHb6EqLAeCePWSADum3rbkEuYsY/ZYoJtS0dJ+qLum4Z8CAMrGRUvDKru+/+5LOH8BC+A==
 
+"@nghiavuive/lunar_date_vi@^2.0.1":
+  version "2.0.1"
+  resolved "https://registry.npmjs.org/@nghiavuive/lunar_date_vi/-/lunar_date_vi-2.0.1.tgz"
+  integrity sha512-BCczHEHCvzYBZvexGvC9bd1lV8X1E7gRg+/dl8UXSHX3Fl66WmmLs5J8OoO3A70NrUOeYTMU1JNvDwOOepsotQ==
+
 "@reduxjs/toolkit@^1.9.0 || 2.x.x":
   version "2.16.0"
   resolved "https://registry.yarnpkg.com/@reduxjs/toolkit/-/toolkit-2.16.0.tgz#472e9df8f08db9767504ba91cea7a394d384443c"
