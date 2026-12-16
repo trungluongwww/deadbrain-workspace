@@ -4,6 +4,8 @@ Deadbrain là ứng dụng web cá nhân để viết ghi chú, theo dõi tài s
 
 ## Tính năng
 
+- **YouTube** tại `/youtube` lưu video yêu thích trong SQLite. Chọn **Thêm video**, dán link YouTube, kiểm tra tiêu đề và chọn một hoặc nhiều album nếu muốn. Bấm ảnh hoặc tiêu đề để xem ngay trên trang. Khi video kết thúc, ứng dụng tự phát video kế tiếp theo album và từ khóa đang lọc. Trình phát dừng khi hết danh sách hoặc khi video đang xem không còn trong kết quả lọc. Dùng **Mở trên YouTube** nếu video bị hạn chế nhúng. Xóa album vẫn giữ video trong thư viện. Việc lấy tiêu đề, tải ảnh và phát video cần kết nối đến YouTube.
+
 - **Todo List** tại `/todos` hỗ trợ thêm, sửa, lọc và kéo thả công việc. Dùng phím ↑ ↓ khi chọn tay nắm để đổi thứ tự. Hạn hoàn thành theo giờ trên máy. Sau khi mở ứng dụng, nhấn **Bật và thử chuông** nếu trình duyệt chặn âm thanh. Khi có việc quá hạn, chuông lặp mỗi 5 giây trên mọi trang của ứng dụng đến khi bạn đánh dấu xong hoặc dời hạn tất cả các việc quá hạn. Cần giữ ứng dụng mở và thiết bị hoạt động để nghe chuông.
 
 - **Ghi chú** tại `/notes` hỗ trợ soạn văn bản có định dạng, vẽ tay, tạo hình và xóa từng nét. Nội dung và nét vẽ được tự động lưu. Nét vẽ giữ nguyên vị trí trên trang khi văn bản dịch chuyển.
@@ -13,6 +15,8 @@ Deadbrain là ứng dụng web cá nhân để viết ghi chú, theo dõi tài s
 - **Cài đặt** tại `/settings` quản lý danh mục giao dịch và lý do biến động. Có thể đổi tên, sắp xếp, tắt hoặc bật lại lựa chọn. Chỉ xóa được lựa chọn chưa dùng.
 - **Nhập Excel** tại `/assets` hỗ trợ tệp .xlsx theo mẫu cũ gồm ba sheet Transactions, Snapshot và Chi tiêu. Xem trước và chọn phần muốn thay thế (Tài sản, Chi phí hoặc cả hai). Tệp gốc giữ nguyên. Snapshot cũ được gắn với ví Stock. Hãy sao lưu SQLite trước khi nâng cấp hoặc nhập lại dữ liệu. Dữ liệu phiên bản cũ được chuyển đổi khi đọc và lưu ở định dạng mới khi chỉnh sửa.
 - **Điều hướng nhanh** bằng `Ctrl+K` để tìm và mở một mục trong ứng dụng. Số tiền trong Tài sản được hiển thị bằng VND.
+
+Khi chuyển từ YouTube sang mục khác trong ứng dụng, video tiếp tục phát trong cửa sổ nhỏ. Bấm tên video để quay lại thư viện, dùng nút **Đổi góc** để di chuyển cửa sổ hoặc **×** để dừng. Tải lại trang sẽ dừng phát.
 
 ## Cách chạy
 

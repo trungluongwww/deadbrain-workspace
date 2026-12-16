@@ -4,6 +4,7 @@ import "@/styles.css";
 import { TodoProvider } from "@/hooks/useTodos";
 import { WorkspaceContext, useWorkspaceState } from "@/hooks/useWorkspace";
 import type { Workspace } from "@/utils/workspace";
+import { PlaybackProvider } from "@/pages/youtube/Playback";
 function WorkspaceProvider({
   initial,
   children,
@@ -21,13 +22,15 @@ function WorkspaceProvider({
 export default function App({ Component, pageProps }: AppProps) {
   return (
     <TodoProvider>
-      {pageProps.workspace ? (
-        <WorkspaceProvider initial={pageProps.workspace}>
+      <PlaybackProvider>
+        {pageProps.workspace ? (
+          <WorkspaceProvider initial={pageProps.workspace}>
+            <Component {...pageProps} />
+          </WorkspaceProvider>
+        ) : (
           <Component {...pageProps} />
-        </WorkspaceProvider>
-      ) : (
-        <Component {...pageProps} />
-      )}
+        )}
+      </PlaybackProvider>
     </TodoProvider>
   );
 }

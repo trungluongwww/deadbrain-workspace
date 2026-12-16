@@ -5,6 +5,7 @@ import {
   Settings,
   ArrowRightLeft,
   CalendarDays,
+  Youtube,
   type LucideIcon,
 } from "lucide-react";
 export type Destination = { title: string; href: string };
@@ -32,4 +33,12 @@ export const expenses = {
   icon: CalendarDays,
 };
 export const settings = { title: "Cài đặt", href: "/settings", icon: Settings };
-export const menuItems: MenuItem[] = [assets, expenses, todos, notes, settings];
+export const youtube = { title: "YouTube", href: "/youtube", icon: Youtube };
+export const menuItems: MenuItem[] = [
+  assets,
+  expenses,
+  todos,
+  notes,
+  youtube,
+  settings,
+];
