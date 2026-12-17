@@ -1,0 +1,143 @@
+.panel {
+  margin-top: 18px;
+  container-type: inline-size;
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 24px;
+  margin-top: 12px;
+}
+.body > svg {
+  width: 100%;
+  max-width: 440px;
+  justify-self: center;
+}
+.inside,
+.outside {
+  color: #142f29;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.inside span,
+.outside span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.inside b {
+  font-size: 20px;
+  letter-spacing: -0.6px;
+}
+.outside {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+}
+.outside b {
+  white-space: nowrap;
+}
+.legend {
+  max-height: 425px;
+  overflow: auto;
+  font-size: 13px;
+}
+.legend:only-child {
+  grid-column: 1/-1;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15% 20% 25%;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  text-align: right;
+  padding: 12px 0;
+  font-weight: 550;
+  border-bottom: 1px solid var(--line);
+}
+.columns:first-child {
+  color: #56665c;
+  background: white;
+  position: sticky;
+  top: 0;
+  font-size: 12px;
+  z-index: 1;
+}
+.columns > :first-child {
+  text-align: left;
+}
+.columns button {
+  min-height: 32px;
+}
+.columns button:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.wallet,
+.target,
+.sum {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.wallet i {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 4px;
+}
+.wallet small {
+  display: block;
+  font-size: 11px;
+  font-weight: 450;
+  margin-top: 4px;
+  color: #617067;
+}
+.target,
+.sum {
+  justify-content: flex-end;
+  color: var(--accent);
+}
+.columns b {
+  font-size: 12px;
+}
+.green {
+  color: #11643c;
+}
+.yellow {
+  color: #946b00;
+}
+.red {
+  color: #ac1e28;
+}
+.sum {
+  padding: 12px 0 0;
+  color: #56665c;
+}
+@container (max-width: 840px) {
+  .body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@container (max-width: 400px) {
+  .legend {
+    font-size: 12px;
+  }
+  .columns:first-child,
+  .columns b {
+    font-size: 11px;
+  }
+  .target,
+  .wallet {
+    gap: 3px;
+  }
+  .wallet i {
+    width: 7px;
+    height: 7px;
+  }
+}

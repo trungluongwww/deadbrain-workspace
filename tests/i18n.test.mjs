@@ -34,7 +34,6 @@ test("Error translations preserve details", () => {
     en.translate("Chưa lưu được dữ liệu (409)"),
     "Could not save data (409)",
   );
-  assert.equal(en.translate("Thiếu tab chi tiêu"), "Missing sheet chi tiêu");
   assert.equal(en.translate("HTTP 500"), "HTTP 500");
 });
 

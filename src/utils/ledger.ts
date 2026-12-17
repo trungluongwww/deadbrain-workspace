@@ -36,6 +36,7 @@ const wallet = z.object({
   name: z.string().trim().min(1),
   openingDate: z.iso.date(),
   openingBalance: z.number(),
+  targetPercent: z.number().min(0).max(100).optional(),
   archived: z.boolean(),
 });
 const transaction = oldTransaction

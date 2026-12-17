@@ -9,7 +9,6 @@ import { useWorkspace } from "@/hooks/useWorkspace";
 import { financeProps } from "@/server/financeProps";
 import { timeline, type Wallet } from "@/utils/ledger";
 import { day } from "@/utils/workspace";
-import AssetsHeader from "./components/AssetsHeader";
 import WalletOverview from "./components/WalletOverview";
 import WalletForm from "./components/WalletForm";
 import SnapshotChart from "./components/SnapshotChart";
@@ -29,10 +28,10 @@ export default function AssetsPage() {
   } = useWorkspace();
   const router = useRouter();
   const [editing, edit] = useState<Wallet | "new">();
-  const [version, reset] = useState(0);
   const wallet = ledger.wallets.find((w) => w.id === router.query.wallet);
   const isDefault = wallet && wallet.id === ledger.defaultWalletId;
   const all = !wallet && router.query.tab === "transactions";
+  const archived = ledger.wallets.filter((w) => w.archived);
   const today = day();
   const points = wallet ? timeline(ledger, wallet) : null;
   function navigate(tab?: string, id = wallet?.id) {
@@ -95,17 +94,32 @@ export default function AssetsPage() {
         </Fragment>
       ) : (
         <Fragment key="overview">
-          <AssetsHeader
-            onImport={() => {
-              reset((v) => v + 1);
-              navigate();
-            }}
-          >
-            <button className="primary" onClick={() => edit("new")}>
-              <Plus size={16} />
-              {t("Thêm ví")}
-            </button>
-          </AssetsHeader>
+          <div className="heading">
+            <h1>{t("Tài sản")}</h1>
+            <div className={styles.actions}>
+              {archived.length > 0 && (
+                <select
+                  className={styles.archiveSelect}
+                  aria-label={t("Đã lưu trữ")}
+                  value=""
+                  onChange={(e) => navigate(undefined, e.target.value)}
+                >
+                  <option value="" disabled>
+                    {t("Đã lưu trữ")} ({archived.length})
+                  </option>
+                  {archived.map((w) => (
+                    <option key={w.id} value={w.id}>
+                      {w.name}
+                    </option>
+                  ))}
+                </select>
+              )}
+              <button className="primary" onClick={() => edit("new")}>
+                <Plus size={16} />
+                {t("Thêm ví")}
+              </button>
+            </div>
+          </div>
           <div className={styles.tabs}>
             <button aria-pressed={!all} onClick={() => navigate()}>
               {t("Tổng quan")}
@@ -127,9 +141,12 @@ export default function AssetsPage() {
               </button>
             </article>
           ) : all ? (
-            <Transactions key={version} />
+            <Transactions />
           ) : (
-            <WalletOverview open={(id) => navigate(undefined, id)} />
+            <WalletOverview
+              open={(id) => navigate(undefined, id)}
+              edit={edit}
+            />
           )}
         </Fragment>
       )}

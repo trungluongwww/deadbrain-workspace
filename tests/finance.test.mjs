@@ -164,3 +164,19 @@ test("Ví mặc định có thể đổi, bỏ chọn và chỉ tham chiếu ví
   f.ledger.defaultWalletId = null;
   assert.equal(financeSchema.safeParse(f).success, true);
 });
+
+test("Wallet allocation targets are optional and bounded percentages", () => {
+  const f = fixture();
+  const wallet = f.ledger.wallets[0];
+  for (const target of [undefined, 0, 70.5, 100]) {
+    wallet.targetPercent = target;
+    assert.equal(
+      financeSchema.parse(f).ledger.wallets[0].targetPercent,
+      target,
+    );
+  }
+  for (const target of [-1, 101]) {
+    wallet.targetPercent = target;
+    assert.equal(financeSchema.safeParse(f).success, false);
+  }
+});

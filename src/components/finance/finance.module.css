@@ -322,13 +322,20 @@
 }
 .actions,
 .option,
-.card span,
 .finance footer,
 .finance :global(.heading) {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
+}
+.finance .archiveSelect {
+  width: auto;
+  max-width: 170px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 0 10px;
+  background: white;
 }
 .total {
   display: grid;
@@ -345,39 +352,6 @@
 .total span {
   font-size: 12px;
   color: #d1e8d9;
-}
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
-  gap: 16px;
-}
-.card {
-  display: grid;
-  text-align: left;
-  gap: 9px;
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background: white;
-  padding: 20px;
-  min-width: 0;
-}
-.card:hover {
-  border-color: #65987c;
-  filter: none;
-}
-.card span {
-  font-weight: 550;
-  flex-wrap: nowrap;
-  min-width: 0;
-}
-.card span svg:last-child {
-  margin-left: auto;
-}
-.card strong {
-  font-size: 21px;
-}
-.card > svg {
-  margin-top: 12px;
 }
 .finance .choice {
   display: flex;

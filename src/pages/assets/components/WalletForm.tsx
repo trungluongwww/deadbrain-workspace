@@ -47,6 +47,9 @@ export default function WalletForm({
             name,
             openingDate: String(form.get("date")),
             openingBalance: amount(form, "balance"),
+            ...(form.get("targetPercent") !== "" && {
+              targetPercent: amount(form, "targetPercent"),
+            }),
             archived: form.has("archived"),
           };
           update({
@@ -87,6 +90,18 @@ export default function WalletForm({
         <label>
           {t("Số dư ban đầu (₫)")}
           <Money name="balance" value={wallet?.openingBalance ?? 0} />
+        </label>
+        <label>
+          {t("Tỷ trọng mục tiêu (%)")}
+          <input
+            type="number"
+            name="targetPercent"
+            min="0"
+            max="100"
+            step="0.1"
+            placeholder={t("Chưa đặt")}
+            defaultValue={wallet?.targetPercent}
+          />
         </label>
         {wallet && (
           <label className={styles.choice}>
