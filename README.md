@@ -8,11 +8,11 @@ Now I only need one tab!.
 
 ### Track your assets
 
-![Wallet balances and investment performance](docs/screenshots/assets.png)
+![Wallet balances and investment performance](docs/screenshots/asset-allocation.png)
 
 ### Follow the money - I had GPT build this when I didn't have a damn penny to my name
 
-![Income and spending by wallet and category](docs/screenshots/transactions.png)
+![Income and spending by wallet and category](docs/screenshots/wallet-transactions.png)
 
 ### Blame the coffee
 
