@@ -15,12 +15,28 @@ import SnapshotChart from "./components/SnapshotChart";
 import Transactions from "./components/Transactions";
 import Snapshots from "./components/Snapshots";
 
-export function getServerSideProps({ query }: GetServerSidePropsContext) {
+const privacyCookie = "hideAssetAmounts";
+
+export function getServerSideProps({ query, req }: GetServerSidePropsContext) {
   if (query.tab === "expenses")
     return { redirect: { destination: "/expenses", permanent: false } };
-  return financeProps();
+  return {
+    props: {
+      ...financeProps().props,
+      initiallyHidden: req.cookies[privacyCookie] === "1",
+    },
+  };
 }
-export default function AssetsPage() {
+export default function AssetsPage({
+  initiallyHidden,
+}: {
+  initiallyHidden: boolean;
+}) {
+  const [hidden, setHidden] = useState(initiallyHidden);
+  function toggleAmounts() {
+    document.cookie = `${privacyCookie}=${hidden ? "0" : "1"}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    setHidden(!hidden);
+  }
   const { t } = useLanguage();
   const {
     data: { ledger },
@@ -144,6 +160,8 @@ export default function AssetsPage() {
             <Transactions />
           ) : (
             <WalletOverview
+              hidden={hidden}
+              toggleAmounts={toggleAmounts}
               open={(id) => navigate(undefined, id)}
               edit={edit}
             />

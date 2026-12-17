@@ -134,6 +134,10 @@ export const english = {
   "Lưu trữ ví": "Archive wallet",
   "Lưu ví": "Save wallet",
   "Tổng tài sản": "Total assets",
+  "Chưa có dữ liệu tỷ lệ lãi/lỗ trong khoảng này.":
+    "No profit/loss percentages available for this period.",
+  "Ẩn số tiền": "Hide amounts",
+  "Hiện số tiền": "Show amounts",
   "Phân bổ tài sản": "Asset allocation",
   "Tỷ trọng mục tiêu (%)": "Target allocation (%)",
   "Chưa đặt": "Not set",

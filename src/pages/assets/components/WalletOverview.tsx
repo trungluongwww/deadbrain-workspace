@@ -1,20 +1,25 @@
 import { useLanguage } from "@/i18n";
 import SnapshotChart from "./SnapshotChart";
 import AssetAllocation from "./AssetAllocation";
-import { ChevronRight, Star } from "lucide-react";
+import { ChevronRight, Eye, EyeOff, Star } from "lucide-react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { useMoneyFormat } from "@/components/finance/format";
 import styles from "@/components/finance/finance.module.css";
 import { timeline, type Wallet } from "@/utils/ledger";
 import { day } from "@/utils/workspace";
 export default function WalletOverview({
+  hidden,
+  toggleAmounts,
   open,
   edit,
 }: {
+  hidden: boolean;
+  toggleAmounts: () => void;
   open: (id: string) => void;
   edit: (wallet: Wallet) => void;
 }) {
   const { t } = useLanguage();
+  const label = hidden ? t("Hiện số tiền") : t("Ẩn số tiền");
   const { fmt } = useMoneyFormat();
   const {
     data: { ledger },
@@ -34,14 +39,33 @@ export default function WalletOverview({
   return (
     <>
       <article className={styles.total}>
-        {t("Tổng tài sản")}
-        <strong>{fmt(cards.reduce((sum, c) => sum + c.balance, 0))} ₫</strong>
+        <div className={styles.totalHeading}>
+          {t("Tổng tài sản")}
+          <button
+            type="button"
+            title={label}
+            aria-label={label}
+            onClick={toggleAmounts}
+          >
+            {hidden ? <EyeOff size={19} /> : <Eye size={19} />}
+          </button>
+        </div>
+        <strong>
+          {hidden
+            ? "••••••"
+            : fmt(cards.reduce((sum, c) => sum + c.balance, 0)) + " ₫"}
+        </strong>
         <span>
           {cards.length} {t("ví", cards.length)} · {t("Bao gồm ví đã lưu trữ")}
         </span>
       </article>
       {active.length > 0 && (
-        <AssetAllocation cards={active} open={open} edit={edit} />
+        <AssetAllocation
+          hidden={hidden}
+          cards={active}
+          open={open}
+          edit={edit}
+        />
       )}
       {featured && (
         <>
@@ -54,7 +78,11 @@ export default function WalletOverview({
               </button>
             </h2>
           </div>
-          <SnapshotChart key={featured.w.id} series={featured.series} />
+          <SnapshotChart
+            key={featured.w.id}
+            series={featured.series}
+            percentOnly={hidden}
+          />
         </>
       )}
     </>

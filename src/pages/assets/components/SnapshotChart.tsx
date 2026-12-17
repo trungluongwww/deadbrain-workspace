@@ -38,7 +38,13 @@ function startDate(latest: string, range: Range) {
   return date.toISOString().slice(0, 10);
 }
 
-export default function SnapshotChart({ series }: { series: Point[] }) {
+export default function SnapshotChart({
+  series,
+  percentOnly = false,
+}: {
+  series: Point[];
+  percentOnly?: boolean;
+}) {
   const { t, translate } = useLanguage();
   const { fmt } = useMoneyFormat();
   const [range, setRange] = useState<Range>("Tất cả");
@@ -50,25 +56,33 @@ export default function SnapshotChart({ series }: { series: Point[] }) {
     ? series.filter((point) => point.date >= start)
     : series;
   const first = visible[0];
+  const percent = (n: number | null) =>
+    n == null ? "—" : fmt(Number(n.toFixed(2))) + "%";
+  const validCount = percentOnly
+    ? visible.filter((point) => point.percent != null).length
+    : visible.length;
   const spansYears = first.date.slice(0, 4) !== latest.date.slice(0, 4);
   return (
     <article className={styles.chart}>
       <div className={styles.stats}>
-        <div>
-          {t("Số dư ·")} {when(latest.date)}
-          <b>{fmt(latest.market)} ₫</b>
-        </div>
-        <div>
-          {t("Vốn ròng")}
-          <b>{fmt(latest.capital)} ₫</b>
-        </div>
+        {!percentOnly && (
+          <>
+            <div>
+              {t("Số dư ·")} {when(latest.date)}
+              <b>{fmt(latest.market)} ₫</b>
+            </div>
+            <div>
+              {t("Vốn ròng")}
+              <b>{fmt(latest.capital)} ₫</b>
+            </div>
+          </>
+        )}
         <div>
           {t("Lãi / lỗ")}
+          {percentOnly && " · " + when(latest.date)}
           <b className={latest.profit < 0 ? "negative" : "green"}>
-            {fmt(latest.profit)} ₫ ·{" "}
-            {latest.percent == null
-              ? "—"
-              : fmt(Number(latest.percent.toFixed(2))) + "%"}
+            {!percentOnly && fmt(latest.profit) + " ₫ · "}
+            {percent(latest.percent)}
           </b>
         </div>
       </div>
@@ -97,72 +111,89 @@ export default function SnapshotChart({ series }: { series: Point[] }) {
               {t("mốc", visible.length)}
             </span>
           </div>
-          <div className={styles.plot}>
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart
-                data={visible}
-                margin={{ left: 5, right: 15, top: 12 }}
-              >
-                <CartesianGrid
-                  vertical={false}
-                  strokeDasharray="4 4"
-                  stroke="#e4eae7"
-                />
-                <XAxis
-                  dataKey="date"
-                  padding={{ left: 8, right: 16 }}
-                  tickFormatter={(v) =>
-                    spansYears ? when(v) : when(v).slice(0, 5)
-                  }
-                  minTickGap={30}
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <YAxis
-                  width={60}
-                  domain={["auto", "auto"]}
-                  tickFormatter={(n) =>
-                    Intl.NumberFormat("en", { notation: "compact" }).format(n)
-                  }
-                  axisLine={false}
-                  tickLine={false}
-                />
-                <Tooltip
-                  content={({ active, payload }) => {
-                    const p = payload?.[0]?.payload as Point | undefined;
-                    return active && p ? (
-                      <article>
-                        <b>{when(p.date)}</b>
-                        <p>
-                          {t("Số dư")} {fmt(p.market)} ₫<br />
-                          {t("Vốn ròng")} {fmt(p.capital)} ₫<br />
-                          {t("Lãi/lỗ")} {fmt(p.profit)} ₫
-                        </p>
-                      </article>
-                    ) : null;
-                  }}
-                />
-                <Area
-                  dataKey="market"
-                  name={t("Số dư")}
-                  stroke="#267753"
-                  strokeWidth={2}
-                  dot={visible.length === 1}
-                  fill="#d9f1e4"
-                  isAnimationActive={false}
-                />
-                <Line
-                  dataKey="capital"
-                  name={t("Vốn ròng")}
-                  stroke="#b98742"
-                  strokeWidth={2}
-                  strokeDasharray="5 4"
-                  dot={visible.length === 1}
-                  isAnimationActive={false}
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
+          {validCount > 0 ? (
+            <div className={styles.plot}>
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart
+                  key={percentOnly ? "percent" : "amount"}
+                  data={visible}
+                  margin={{ left: 5, right: 15, top: 12 }}
+                >
+                  <CartesianGrid
+                    vertical={false}
+                    strokeDasharray="4 4"
+                    stroke="#e4eae7"
+                  />
+                  <XAxis
+                    dataKey="date"
+                    padding={{ left: 8, right: 16 }}
+                    tickFormatter={(v) =>
+                      spansYears ? when(v) : when(v).slice(0, 5)
+                    }
+                    minTickGap={30}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    width={60}
+                    domain={["auto", "auto"]}
+                    tickFormatter={(n) =>
+                      percentOnly
+                        ? fmt(n) + "%"
+                        : Intl.NumberFormat("en", {
+                            notation: "compact",
+                          }).format(n)
+                    }
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    content={({ active, payload }) => {
+                      const p = payload?.[0]?.payload as Point | undefined;
+                      return active && p ? (
+                        <article>
+                          <b>{when(p.date)}</b>
+                          {percentOnly ? (
+                            <p>
+                              {t("Lãi/lỗ")} {percent(p.percent)}
+                            </p>
+                          ) : (
+                            <p>
+                              {t("Số dư")} {fmt(p.market)} ₫<br />
+                              {t("Vốn ròng")} {fmt(p.capital)} ₫<br />
+                              {t("Lãi/lỗ")} {fmt(p.profit)} ₫
+                            </p>
+                          )}
+                        </article>
+                      ) : null;
+                    }}
+                  />
+                  <Area
+                    dataKey={percentOnly ? "percent" : "market"}
+                    name={percentOnly ? t("Lãi/lỗ") : t("Số dư")}
+                    stroke="#267753"
+                    strokeWidth={2}
+                    dot={percentOnly || visible.length === 1}
+                    fill="#d9f1e4"
+                    isAnimationActive={false}
+                  />
+                  {!percentOnly && (
+                    <Line
+                      dataKey="capital"
+                      name={t("Vốn ròng")}
+                      stroke="#b98742"
+                      strokeWidth={2}
+                      strokeDasharray="5 4"
+                      dot={visible.length === 1}
+                      isAnimationActive={false}
+                    />
+                  )}
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <p>{t("Chưa có dữ liệu tỷ lệ lãi/lỗ trong khoảng này.")}</p>
+          )}
         </>
       )}
     </article>

@@ -19,10 +19,12 @@ const radius = 145;
 type Card = { w: Wallet; balance: number };
 
 export default function AssetAllocation({
+  hidden,
   cards,
   open,
   edit,
 }: {
+  hidden: boolean;
   cards: Card[];
   open: (id: string) => void;
   edit: (wallet: Wallet) => void;
@@ -96,7 +98,7 @@ export default function AssetAllocation({
                   />
                   <span>
                     {w.name}
-                    <small>{fmt(balance)} ₫</small>
+                    {!hidden && <small>{fmt(balance)} ₫</small>}
                   </span>
                 </button>
                 <strong>{total ? share(current) : "—"}</strong>
