@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useState } from "react";
 import {
   AreaChart,
@@ -13,9 +14,9 @@ import type { Entry } from "@/utils/workspace";
 export function shortDate(date: string) {
   return date.slice(5).split("-").reverse().join("/");
 }
-export function amount(value: number, unit: string) {
+export function amount(value: number, unit: string, locale: string) {
   return (
-    value.toLocaleString("vi-VN", { maximumFractionDigits: 8 }) + " " + unit
+    value.toLocaleString(locale, { maximumFractionDigits: 8 }) + " " + unit
   );
 }
 export default function Chart({
@@ -29,6 +30,7 @@ export default function Chart({
   numberOnly: boolean;
   edit: (entry: Entry) => void;
 }) {
+  const { t, locale } = useLanguage();
   const [range, setRange] = useState(30);
   const last = entries.at(-1)!;
   const data = entries.filter(
@@ -41,18 +43,18 @@ export default function Chart({
     <>
       <div className="summary">
         <button className="big" onClick={() => edit(last)}>
-          {amount(last.value, unit)}
+          {amount(last.value, unit, locale)}
         </button>
         {!numberOnly && (
           <select
-            aria-label="Khoảng thời gian từ mốc cuối"
+            aria-label={t("Khoảng thời gian từ mốc cuối")}
             value={range}
             onChange={(e) => setRange(Number(e.target.value))}
           >
-            <option value={7}>7 ngày</option>
-            <option value={30}>30 ngày</option>
-            <option value={90}>90 ngày</option>
-            <option value={0}>Tất cả</option>
+            <option value={7}>{t("7 ngày")}</option>
+            <option value={30}>{t("30 ngày")}</option>
+            <option value={90}>{t("90 ngày")}</option>
+            <option value={0}>{t("Tất cả")}</option>
           </select>
         )}
       </div>
@@ -60,12 +62,14 @@ export default function Chart({
         <div className={"change " + (change < 0 ? "negative" : "")}>
           <Trend size={16} />
           {change > 0 ? "+" : ""}
-          {amount(change, unit)}{" "}
+          {amount(change, unit, locale)}{" "}
           {data[0].value !== 0 &&
             "(" +
               Math.abs((change / data[0].value) * 100).toFixed(1) +
               "%)"}{" "}
-          <small>từ {shortDate(data[0].date)}</small>
+          <small>
+            {t("từ")} {shortDate(data[0].date)}
+          </small>
         </div>
       )}
       {!numberOnly && (
@@ -118,7 +122,10 @@ export default function Chart({
                 tickMargin={9}
               />
               <Tooltip
-                formatter={(v) => [amount(Number(v), unit), "Giá trị"]}
+                formatter={(v) => [
+                  amount(Number(v), unit, locale),
+                  t("Giá trị"),
+                ]}
               />
               <Area
                 type="monotone"

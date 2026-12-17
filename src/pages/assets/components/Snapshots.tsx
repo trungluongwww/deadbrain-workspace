@@ -1,10 +1,11 @@
+import { useLanguage } from "@/i18n";
 import { useState, useRef } from "react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { day } from "@/utils/workspace";
 import { randomId } from "@/utils/randomId";
 import type { Wallet, timeline } from "@/utils/ledger";
 import Money from "@/components/finance/Money";
-import { amount, fmt, delta } from "@/components/finance/format";
+import { amount, useMoneyFormat } from "@/components/finance/format";
 import styles from "@/components/finance/finance.module.css";
 import History, { Options, EditActions } from "./History";
 
@@ -17,6 +18,8 @@ export default function Snapshots({
   wallet: Wallet;
   points: Points;
 }) {
+  const { t, optionLabel } = useLanguage();
+  const { fmt, delta } = useMoneyFormat();
   const {
     data: { ledger, settings },
     update,
@@ -34,7 +37,7 @@ export default function Snapshots({
   const market = value === undefined ? current?.market : value;
   const hasLegacyChange = points.history.some((s) => s.change != null);
   const reason = (s: Row) =>
-    settings.reasons.find((o) => o.id === s.reasonId)?.label ?? "";
+    optionLabel(settings.reasons.find((o) => o.id === s.reasonId));
   function select(next: string, rowId = "") {
     reset((n) => n + 1);
     setDate(next);
@@ -80,12 +83,12 @@ export default function Snapshots({
           }}
         >
           <h2>
-            {current ? "Sửa số dư cuối ngày" : "Chốt số dư cuối ngày"} ·{" "}
+            {current ? t("Sửa số dư cuối ngày") : t("Chốt số dư cuối ngày")} ·{" "}
             {wallet.name}
           </h2>
           <div className={styles.fields}>
             <label>
-              Ngày
+              {t("Ngày")}
               <input
                 type="date"
                 required
@@ -97,7 +100,7 @@ export default function Snapshots({
             </label>
             <div key={version} className={styles.inputs}>
               <label>
-                Số dư cuối ngày (₫)
+                {t("Số dư cuối ngày (₫)")}
                 <Money
                   name="market"
                   value={current?.market}
@@ -105,27 +108,27 @@ export default function Snapshots({
                 />
               </label>
               <label>
-                Lý do
+                {t("Lý do")}
                 <Options
                   items={settings.reasons}
                   selected={current?.reasonId}
                 />
               </label>
               <label>
-                Ghi chú
+                {t("Ghi chú")}
                 <input
                   name="note"
-                  placeholder="Tùy chọn"
+                  placeholder={t("Tùy chọn")}
                   defaultValue={current?.note}
                 />
               </label>
             </div>
             <button className="primary">
-              {current ? "Cập nhật" : "Lưu số dư"}
+              {current ? t("Cập nhật") : t("Lưu số dư")}
             </button>
           </div>
           <footer>
-            Số dư theo sổ {fmt(book)} ₫ · Biến động{" "}
+            {t("Số dư theo sổ")} {fmt(book)} {t("₫ · Biến động")}{" "}
             {market == null ? (
               "—"
             ) : (
@@ -140,22 +143,25 @@ export default function Snapshots({
         </form>
       )}
       <p>
-        Số dư cuối ngày đã bao gồm mọi giao dịch trong ngày. Lãi/lỗ (%) = (Số dư
-        − Vốn ròng) / Số dư × 100.
+        {t(
+          "Số dư cuối ngày đã bao gồm mọi giao dịch trong ngày. Lãi/lỗ (%) = (Số dư − Vốn ròng) / Số dư × 100.",
+        )}
       </p>
       <details className={styles.closes} open>
-        <summary>Lịch sử chốt số dư ({points.history.length})</summary>
+        <summary>
+          {t("Lịch sử chốt số dư")} ({points.history.length})
+        </summary>
         <History
-          title="Biến động số dư"
+          title={t("Biến động số dư")}
           rows={points.history}
           headers={[
-            "Vốn ròng",
-            "Số dư",
-            "Biến động",
-            "Lý do",
-            "Lãi/lỗ",
+            t("Vốn ròng"),
+            t("Số dư"),
+            t("Biến động"),
+            t("Lý do"),
+            t("Lãi/lỗ"),
             "P/L %",
-            ...(hasLegacyChange ? ["Biến động đã nhập"] : []),
+            ...(hasLegacyChange ? [t("Biến động đã nhập")] : []),
           ]}
           searchText={reason}
           cells={(s) => (

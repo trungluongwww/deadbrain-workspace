@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Video } from "@/utils/youtube";
 
@@ -54,6 +55,7 @@ export default function Player({
   video: Video;
   onEnded: () => void;
 }) {
+  const { t } = useLanguage();
   const container = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState<PlayerInstance>();
@@ -128,7 +130,9 @@ export default function Player({
       <div ref={container} />
       {failed && (
         <small>
-          Không tải được chế độ tự phát tiếp. Bạn vẫn có thể chọn video khác.
+          {t(
+            "Không tải được chế độ tự phát tiếp. Bạn vẫn có thể chọn video khác.",
+          )}
         </small>
       )}
     </>

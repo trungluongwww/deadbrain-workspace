@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fmt } from "./format";
+import { useMoneyFormat } from "./format";
 export default function Money({
   value,
   name,
@@ -15,35 +15,40 @@ export default function Money({
   onCommit?: (n: number | null) => void;
   onValue?: (n: number | null) => void;
 }) {
-  const [text, setText] = useState(value == null ? "" : fmt(value));
+  const { fmt, groupSeparator } = useMoneyFormat();
+  const [raw, setRaw] = useState(value == null ? "" : String(value));
+  const text = raw === "" || raw === "-" ? raw : fmt(Number(raw));
   return (
-    <input
-      name={name}
-      aria-label={name}
-      placeholder={placeholder}
-      required={!optional}
-      autoComplete="off"
-      inputMode="text"
-      pattern="-?[0-9.]+"
-      value={text}
-      onChange={(e) => {
-        const raw = e.target.value.replace(/[.\s₫]/g, "");
-        if (!/^-?\d{0,15}$/.test(raw)) return;
-        setText(raw === "" || raw === "-" ? raw : fmt(Number(raw)));
-        onValue?.(raw === "" || raw === "-" ? null : Number(raw));
-      }}
-      onBlur={(e) => {
-        if (onCommit) {
-          if (!e.target.validity.valid) {
-            setText(value == null ? "" : fmt(value));
-            return;
+    <>
+      <input type="hidden" name={name} value={raw} />
+      <input
+        placeholder={placeholder}
+        required={!optional}
+        autoComplete="off"
+        inputMode="text"
+        pattern="-?[0-9.,]+"
+        value={text}
+        onChange={(e) => {
+          const raw = e.target.value
+            .replaceAll(groupSeparator, "")
+            .replace(/[\s₫]/g, "");
+          if (!/^-?\d{0,15}$/.test(raw)) return;
+          setRaw(raw);
+          onValue?.(raw === "" || raw === "-" ? null : Number(raw));
+        }}
+        onBlur={(e) => {
+          if (onCommit) {
+            if (!e.target.validity.valid) {
+              setRaw(value == null ? "" : String(value));
+              return;
+            }
+            onCommit(text === "" ? null : Number(raw));
           }
-          onCommit(text === "" ? null : Number(text.replaceAll(".", "")));
-        }
-      }}
-      onKeyDown={(e) => {
-        if (onCommit && e.key === "Enter") e.currentTarget.blur();
-      }}
-    />
+        }}
+        onKeyDown={(e) => {
+          if (onCommit && e.key === "Enter") e.currentTarget.blur();
+        }}
+      />
+    </>
   );
 }

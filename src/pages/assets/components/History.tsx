@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { Pencil } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { when } from "@/components/finance/format";
@@ -10,18 +11,19 @@ export function Options({
   items: SelectOption[];
   selected?: string | null;
 }) {
+  const { t, optionLabel } = useLanguage();
   return (
     <select name="option" defaultValue={selected ?? ""}>
       <option value="">
-        {items.some((o) => o.enabled) ? "Không chọn" : "Thêm tại Cài đặt"}
+        {items.some((o) => o.enabled) ? t("Không chọn") : t("Thêm tại Cài đặt")}
       </option>
       {items
         .filter((o) => o.enabled || o.id === selected)
         .sort((a, b) => a.order - b.order)
         .map((o) => (
           <option key={o.id} value={o.id}>
-            {o.label}
-            {o.enabled ? "" : " (đã tắt)"}
+            {optionLabel(o)}
+            {o.enabled ? "" : " " + t("(đã tắt)")}
           </option>
         ))}
     </select>
@@ -34,19 +36,20 @@ export function EditActions({
   cancel: () => void;
   remove: () => void;
 }) {
+  const { t } = useLanguage();
   return (
     <footer>
       <button type="button" onClick={cancel}>
-        Hủy
+        {t("Hủy")}
       </button>
       <button
         type="button"
         className="negative"
         onClick={() => {
-          if (confirm("Xóa bản ghi này?")) remove();
+          if (confirm(t("Xóa bản ghi này?"))) remove();
         }}
       >
-        Xóa dòng
+        {t("Xóa dòng")}
       </button>
     </footer>
   );
@@ -70,6 +73,7 @@ export default function History<
   edit: (row: T) => void;
   children?: ReactNode;
 }) {
+  const { t } = useLanguage();
   const [q, search] = useState("");
   const [month, filter] = useState("");
   const [count, show] = useState(30);
@@ -93,13 +97,13 @@ export default function History<
         {children}
         <input
           type="search"
-          aria-label={"Tìm trong " + title.toLowerCase()}
-          placeholder="Tìm kiếm…"
+          aria-label={t("Tìm trong") + " " + title.toLowerCase()}
+          placeholder={t("Tìm kiếm…")}
           value={q}
           onChange={(e) => search(e.target.value)}
         />
         <input
-          aria-label={"Lọc tháng · " + title}
+          aria-label={t("Lọc tháng ·") + " " + title}
           type="month"
           value={month}
           onChange={(e) => filter(e.target.value)}
@@ -112,7 +116,7 @@ export default function History<
               show(30);
             }}
           >
-            Bỏ lọc
+            {t("Bỏ lọc")}
           </button>
         )}
       </div>
@@ -120,7 +124,7 @@ export default function History<
         <table>
           <thead>
             <tr>
-              {["Ngày", ...headers, "Ghi chú", ""].map((h) => (
+              {[t("Ngày"), ...headers, t("Ghi chú"), ""].map((h) => (
                 <th key={h}>{h}</th>
               ))}
             </tr>
@@ -132,7 +136,7 @@ export default function History<
                 {cells(r)}
                 <td>{r.note}</td>
                 <td>
-                  <button aria-label={"Sửa ngày " + when(r.date)}>
+                  <button aria-label={t("Sửa ngày") + " " + when(r.date)}>
                     <Pencil size={14} />
                   </button>
                 </td>
@@ -140,11 +144,11 @@ export default function History<
             ))}
           </tbody>
         </table>
-        {!result.length && <p>Chưa có dữ liệu</p>}
+        {!result.length && <p>{t("Chưa có dữ liệu")}</p>}
       </div>
       {result.length > count && (
         <button className="history" onClick={() => show(count + 30)}>
-          Xem thêm
+          {t("Xem thêm")}
         </button>
       )}
     </>

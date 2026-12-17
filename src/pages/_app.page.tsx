@@ -1,3 +1,5 @@
+import { ClockProvider } from "@/hooks/useClock";
+import { LanguageProvider } from "@/i18n";
 import type { AppProps } from "next/app";
 import "@fontsource-variable/inter";
 import "@/styles.css";
@@ -21,16 +23,20 @@ function WorkspaceProvider({
 }
 export default function App({ Component, pageProps }: AppProps) {
   return (
-    <TodoProvider>
-      <PlaybackProvider>
-        {pageProps.workspace ? (
-          <WorkspaceProvider initial={pageProps.workspace}>
-            <Component {...pageProps} />
-          </WorkspaceProvider>
-        ) : (
-          <Component {...pageProps} />
-        )}
-      </PlaybackProvider>
-    </TodoProvider>
+    <LanguageProvider>
+      <ClockProvider>
+        <TodoProvider>
+          <PlaybackProvider>
+            {pageProps.workspace ? (
+              <WorkspaceProvider initial={pageProps.workspace}>
+                <Component {...pageProps} />
+              </WorkspaceProvider>
+            ) : (
+              <Component {...pageProps} />
+            )}
+          </PlaybackProvider>
+        </TodoProvider>
+      </ClockProvider>
+    </LanguageProvider>
   );
 }

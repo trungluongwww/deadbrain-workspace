@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useState, useRef, useEffect } from "react";
 import { X } from "lucide-react";
 import { randomId } from "@/utils/randomId";
@@ -31,6 +32,7 @@ export default function Editor({
   busy: boolean;
   error: string;
 }) {
+  const { t, translate } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const album = edit.kind === "album" ? edit.album : undefined;
   const video = edit.kind === "video" ? edit.video : undefined;
@@ -46,12 +48,14 @@ export default function Editor({
             a.id !== album?.id &&
             a.name.toLowerCase() === title.trim().toLowerCase(),
         )
-        ? "Tên album đã tồn tại."
+        ? t("Tên album đã tồn tại.")
         : ""
       : duplicate
-        ? "Video đã có trong thư viện. Chọn Sửa trên video để thay đổi album."
+        ? t(
+            "Video đã có trong thư viện. Chọn Sửa trên video để thay đổi album.",
+          )
         : link && !id
-          ? "Link YouTube không hợp lệ."
+          ? t("Link YouTube không hợp lệ.")
           : "";
   useEffect(() => {
     const el = dialog.current!;
@@ -126,16 +130,16 @@ export default function Editor({
           <h2 id="editor-title">
             {edit.kind === "album"
               ? album
-                ? "Đổi tên album"
-                : "Tạo album"
+                ? t("Đổi tên album")
+                : t("Tạo album")
               : video
-                ? "Sửa video"
-                : "Thêm video"}
+                ? t("Sửa video")
+                : t("Thêm video")}
           </h2>
           <button
             type="button"
             disabled={busy}
-            aria-label="Đóng"
+            aria-label={t("Đóng")}
             onClick={close}
           >
             <X size={18} />
@@ -143,7 +147,7 @@ export default function Editor({
         </div>
         {edit.kind === "video" && (
           <label>
-            Link YouTube
+            {t("Link YouTube")}
             <input
               required
               readOnly={!!video}
@@ -159,9 +163,9 @@ export default function Editor({
             />
           </label>
         )}
-        {message && <small role="status">{message}</small>}
+        {message && <small role="status">{translate(message)}</small>}
         <label>
-          {edit.kind === "album" ? "Tên album" : "Tiêu đề"}
+          {edit.kind === "album" ? t("Tên album") : t("Tiêu đề")}
           <input
             required
             maxLength={edit.kind === "album" ? 80 : 250}
@@ -198,7 +202,7 @@ export default function Editor({
             busy || !!invalid || !title.trim() || (edit.kind === "video" && !id)
           }
         >
-          {busy ? "Đang lưu…" : "Lưu"}
+          {busy ? t("Đang lưu…") : t("Lưu")}
         </button>
       </form>
     </dialog>

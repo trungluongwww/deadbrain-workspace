@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useState } from "react";
 import { ArrowUp, ArrowDown, Pencil, Trash2, Plus } from "lucide-react";
 import FinanceLayout from "@/components/finance/FinanceLayout";
@@ -11,14 +12,15 @@ export const getServerSideProps = financeProps;
 const groups = {
   categories: "Danh mục giao dịch",
   reasons: "Lý do biến động tài sản",
-};
+} as const;
 type Group = keyof typeof groups;
 export default function Settings() {
+  const { t } = useLanguage();
   const [group, setGroup] = useState<Group>("categories");
   return (
-    <FinanceLayout title="Cài đặt">
+    <FinanceLayout title={t("Cài đặt")}>
       <div className="heading">
-        <h1>Cài đặt</h1>
+        <h1>{t("Cài đặt")}</h1>
       </div>
       <div className={styles.tabs}>
         {(Object.keys(groups) as Group[]).map((k) => (
@@ -27,7 +29,7 @@ export default function Settings() {
             aria-pressed={k === group}
             onClick={() => setGroup(k)}
           >
-            {groups[k]}
+            {t(groups[k])}
           </button>
         ))}
       </div>
@@ -37,6 +39,7 @@ export default function Settings() {
 }
 
 function OptionManager({ group }: { group: Group }) {
+  const { t, optionLabel } = useLanguage();
   const {
     data: { settings, ledger },
     update,
@@ -77,7 +80,7 @@ function OptionManager({ group }: { group: Group }) {
               (o) => o.id !== editing?.id && keyOf(o.label) === keyOf(label),
             )
           )
-            return alert("Tên trống hoặc đã tồn tại.");
+            return alert(t("Tên trống hoặc đã tồn tại."));
           save(
             editing
               ? list.map((o) => (o.id === editing.id ? { ...o, label } : o))
@@ -91,48 +94,49 @@ function OptionManager({ group }: { group: Group }) {
         }}
       >
         <label>
-          {groups[group]}
+          {t(groups[group])}
           <input
             name="label"
             required
             autoFocus={!!editing}
-            placeholder="Nhập tên lựa chọn"
+            placeholder={t("Nhập tên lựa chọn")}
             defaultValue={editing?.label}
           />
         </label>
         {editing && (
           <button type="button" onClick={() => edit(undefined)}>
-            Hủy
+            {t("Hủy")}
           </button>
         )}
         <button className="primary">
           {editing ? (
-            "Lưu"
+            t("Lưu")
           ) : (
             <>
               <Plus size={16} />
-              Thêm
+              {t("Thêm")}
             </>
           )}
         </button>
       </form>
       <p>
-        Tắt lựa chọn để ẩn khỏi biểu mẫu mới. Lịch sử vẫn giữ các giá trị đã
-        dùng.
+        {t(
+          "Tắt lựa chọn để ẩn khỏi biểu mẫu mới. Lịch sử vẫn giữ các giá trị đã dùng.",
+        )}
       </p>
       {list.map((o, i) => (
         <div className={styles.option} key={o.id}>
-          <b className={o.enabled ? "" : "muted"}>{o.label}</b>
+          <b className={o.enabled ? "" : "muted"}>{optionLabel(o)}</b>
           <button
             disabled={!i}
-            aria-label={"Đưa lên " + o.label}
+            aria-label={t("Đưa lên") + " " + optionLabel(o)}
             onClick={() => move(i, i - 1)}
           >
             <ArrowUp size={16} />
           </button>
           <button
             disabled={i === list.length - 1}
-            aria-label={"Đưa xuống " + o.label}
+            aria-label={t("Đưa xuống") + " " + optionLabel(o)}
             onClick={() => move(i, i + 1)}
           >
             <ArrowDown size={16} />
@@ -146,17 +150,20 @@ function OptionManager({ group }: { group: Group }) {
               )
             }
           >
-            {o.enabled ? "Đang bật" : "Đã tắt"}
+            {o.enabled ? t("Đang bật") : t("Đã tắt")}
           </button>
-          <button aria-label={"Sửa " + o.label} onClick={() => edit(o)}>
+          <button
+            aria-label={t("Sửa") + " " + optionLabel(o)}
+            onClick={() => edit(o)}
+          >
             <Pencil size={16} />
           </button>
           <button
-            aria-label={"Xóa " + o.label}
+            aria-label={t("Xóa") + " " + optionLabel(o)}
             disabled={used.has(o.id)}
-            title={used.has(o.id) ? "Đã sử dụng trong lịch sử" : "Xóa"}
+            title={used.has(o.id) ? t("Đã sử dụng trong lịch sử") : t("Xóa")}
             onClick={() => {
-              if (confirm("Xóa " + o.label + "?")) {
+              if (confirm(t("Xóa") + " " + optionLabel(o) + "?")) {
                 save(list.filter((x) => x !== o));
                 if (editing?.id === o.id) edit(undefined);
               }

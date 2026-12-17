@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useEffect, useState, useRef } from "react";
 import {
   FolderPlus,
@@ -19,6 +20,7 @@ import Editor, { type Edit } from "./Editor";
 import s from "./index.module.css";
 
 export default function YoutubePage() {
+  const { t, translate } = useLanguage();
   const [data, setData] = useState<Library>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -87,10 +89,11 @@ export default function YoutubePage() {
         <section>
           {error ? (
             <div role="alert">
-              {error} <button onClick={() => location.reload()}>Thử lại</button>
+              {translate(error)}{" "}
+              <button onClick={() => location.reload()}>{t("Thử lại")}</button>
             </div>
           ) : (
-            "Đang tải thư viện…"
+            t("Đang tải thư viện…")
           )}
         </section>
       </Layout>
@@ -103,8 +106,8 @@ export default function YoutubePage() {
     for (const id of video.albumIds.length ? video.albumIds : ["none"])
       counts.set(id, (counts.get(id) ?? 0) + 1);
   const filters = [
-    { id: "all", name: "Tất cả video" },
-    { id: "none", name: "Chưa phân loại" },
+    { id: "all", name: t("Tất cả video") },
+    { id: "none", name: t("Chưa phân loại") },
     ...albums,
   ];
   return (
@@ -114,7 +117,8 @@ export default function YoutubePage() {
           <div className={s.intro}>
             <h1>YouTube</h1>
             <span className="muted">
-              {videos.length} video yêu thích · {albums.length} album
+              {videos.length} {t("video yêu thích", videos.length)} ·{" "}
+              {albums.length} {t("album", albums.length)}
             </span>
           </div>
           <button
@@ -123,7 +127,7 @@ export default function YoutubePage() {
             onClick={() => show({ kind: "album" })}
           >
             <FolderPlus size={17} />
-            Tạo album
+            {t("Tạo album")}
           </button>
           <button
             className="primary"
@@ -131,7 +135,7 @@ export default function YoutubePage() {
             onClick={() => show({ kind: "video" })}
           >
             <Plus size={17} />
-            Thêm video
+            {t("Thêm video")}
           </button>
         </div>
         {current && (
@@ -141,7 +145,9 @@ export default function YoutubePage() {
               <h2>
                 {current.title}
                 {next && (
-                  <small className={s.upNext}>Tiếp theo · {next.title}</small>
+                  <small className={s.upNext}>
+                    {t("Tiếp theo ·")} {next.title}
+                  </small>
                 )}
               </h2>
               <a
@@ -149,10 +155,10 @@ export default function YoutubePage() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Mở trên YouTube <ExternalLink size={15} />
+                {t("Mở trên YouTube")} <ExternalLink size={15} />
               </a>
               <button
-                aria-label="Đóng trình phát"
+                aria-label={t("Đóng trình phát")}
                 onClick={() => setPlaying("")}
               >
                 <X size={19} />
@@ -179,8 +185,8 @@ export default function YoutubePage() {
             <Search size={17} />
             <input
               type="search"
-              placeholder="Tìm video theo tiêu đề"
-              aria-label="Tìm video theo tiêu đề"
+              placeholder={t("Tìm video theo tiêu đề")}
+              aria-label={t("Tìm video theo tiêu đề")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
@@ -192,30 +198,30 @@ export default function YoutubePage() {
                 onClick={() => show({ kind: "album", album })}
               >
                 <Pencil size={15} />
-                Đổi tên
+                {t("Đổi tên")}
               </button>
               <button
                 disabled={busy}
                 onClick={() => {
                   if (
                     confirm(
-                      "Xóa album “" +
+                      t("Xóa album “") +
                         album.name +
-                        "”? Các video vẫn được giữ trong thư viện.",
+                        t("”? Các video vẫn được giữ trong thư viện."),
                     )
                   )
                     save(removeAlbum(data, album.id));
                 }}
               >
                 <Trash2 size={15} />
-                Xóa album
+                {t("Xóa album")}
               </button>
             </>
           )}
         </div>
         {!edit && error && (
           <div className={s.error} role="alert">
-            {error}
+            {translate(error)}
           </div>
         )}
         <div className={s.grid}>
@@ -243,24 +249,26 @@ export default function YoutubePage() {
               <div className={s.row}>
                 <small>
                   {v.albumIds.map((id) => names.get(id)).join(" · ") ||
-                    "Chưa phân loại"}
+                    t("Chưa phân loại")}
                 </small>
                 <button
                   disabled={busy}
-                  title="Sửa video"
-                  aria-label={"Sửa " + v.title}
+                  title={t("Sửa video")}
+                  aria-label={t("Sửa") + " " + v.title}
                   onClick={() => show({ kind: "video", video: v })}
                 >
                   <Pencil size={16} />
                 </button>
                 <button
                   disabled={busy}
-                  title="Xóa video"
-                  aria-label={"Xóa " + v.title}
+                  title={t("Xóa video")}
+                  aria-label={t("Xóa") + " " + v.title}
                   onClick={() => {
                     if (
                       confirm(
-                        "Xóa “" + v.title + "” khỏi thư viện và mọi album?",
+                        t("Xóa “") +
+                          v.title +
+                          t("” khỏi thư viện và mọi album?"),
                       )
                     )
                       save({
@@ -279,10 +287,10 @@ export default function YoutubePage() {
           <div className={s.empty}>
             <Film size={32} />
             {search.trim()
-              ? "Không tìm thấy video phù hợp."
+              ? t("Không tìm thấy video phù hợp.")
               : !videos.length
-                ? "Chọn “Thêm video” để lưu link YouTube đầu tiên."
-                : "Chưa có video trong mục này."}
+                ? t("Chọn “Thêm video” để lưu link YouTube đầu tiên.")
+                : t("Chưa có video trong mục này.")}
           </div>
         )}
         {edit && (
@@ -293,7 +301,7 @@ export default function YoutubePage() {
             close={() => show()}
             save={save}
             busy={busy}
-            error={error}
+            error={translate(error)}
           />
         )}
       </section>

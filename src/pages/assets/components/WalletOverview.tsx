@@ -1,7 +1,8 @@
+import { useLanguage } from "@/i18n";
 import SnapshotChart from "./SnapshotChart";
 import { ChevronRight, Star, Wallet } from "lucide-react";
 import { useWorkspace } from "@/hooks/useWorkspace";
-import { fmt, delta } from "@/components/finance/format";
+import { useMoneyFormat } from "@/components/finance/format";
 import styles from "@/components/finance/finance.module.css";
 import { timeline } from "@/utils/ledger";
 import { day } from "@/utils/workspace";
@@ -10,6 +11,8 @@ export default function WalletOverview({
 }: {
   open: (id: string) => void;
 }) {
+  const { t } = useLanguage();
+  const { fmt, delta } = useMoneyFormat();
   const {
     data: { ledger },
   } = useWorkspace();
@@ -31,9 +34,11 @@ export default function WalletOverview({
   return (
     <>
       <article className={styles.total}>
-        Tổng tài sản
+        {t("Tổng tài sản")}
         <strong>{fmt(cards.reduce((sum, c) => sum + c.balance, 0))} ₫</strong>
-        <span>{cards.length} ví · Bao gồm ví đã lưu trữ</span>
+        <span>
+          {cards.length} {t("ví", cards.length)} · {t("Bao gồm ví đã lưu trữ")}
+        </span>
       </article>
       {featured && (
         <>
@@ -41,7 +46,7 @@ export default function WalletOverview({
             <h2>
               <button className="green" onClick={() => open(featured.w.id)}>
                 <Star size={16} fill="currentColor" />
-                Ví mặc định · {featured.w.name}
+                {t("Ví mặc định ·")} {featured.w.name}
                 <ChevronRight size={16} />
               </button>
             </h2>
@@ -56,7 +61,7 @@ export default function WalletOverview({
           <div key={String(archived)}>
             <div className={styles.toolbar}>
               <h2>
-                {archived ? "Đã lưu trữ" : "Ví của bạn"} ({items.length})
+                {archived ? t("Đã lưu trữ") : t("Ví của bạn")} ({items.length})
               </h2>
             </div>
             <div className={styles.cards}>
@@ -72,7 +77,7 @@ export default function WalletOverview({
                     <span>
                       {featured?.w.id === w.id ? (
                         <Star
-                          aria-label="Ví mặc định"
+                          aria-label={t("Ví mặc định")}
                           size={17}
                           fill="currentColor"
                           className="green"
@@ -89,7 +94,7 @@ export default function WalletOverview({
                         profit < 0 ? "negative" : profit ? "green" : "muted"
                       }
                     >
-                      Lãi / lỗ {delta(profit)}
+                      {t("Lãi / lỗ")} {delta(profit)}
                     </small>
                     <svg
                       viewBox="0 0 200 42"

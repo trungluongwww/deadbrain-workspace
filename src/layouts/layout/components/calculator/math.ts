@@ -1,6 +1,4 @@
-const formatter = new Intl.NumberFormat("vi-VN", { maximumSignificantDigits: 15 });
-
-export function evaluateExpression(input: string) {
+export function evaluateExpression(input: string, locale = "vi-VN") {
   const expression = input
     .trim()
     .replaceAll("×", "*")
@@ -37,9 +35,10 @@ export function evaluateExpression(input: string) {
     }
     if (index === tokens.length) break;
     operator = tokens[index++];
-    if (!["+", "-", "*", "/"].includes(operator)) return "Biểu thức không hợp lệ";
+    if (!["+", "-", "*", "/"].includes(operator))
+      return "Biểu thức không hợp lệ";
   }
   const result = sum + term;
   if (!Number.isFinite(result)) return "Vượt giới hạn";
-  return "= " + formatter.format(result);
+  return "= " + result.toLocaleString(locale, { maximumSignificantDigits: 15 });
 }

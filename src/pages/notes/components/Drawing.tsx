@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useRef, useState, type PointerEvent } from "react";
 import {
   Pencil,
@@ -62,18 +63,27 @@ export function useDrawing(strokes: Stroke[], save: (next: Stroke[]) => void) {
 type Drawing = ReturnType<typeof useDrawing>;
 
 export function DrawTools({ drawing: d }: { drawing: Drawing }) {
+  const { t, translate } = useLanguage();
   return (
     <div className={styles.tools}>
-      <button title="Hoàn tác nét vẽ" disabled={!d.canUndo} onClick={d.undo}>
+      <button
+        title={t("Hoàn tác nét vẽ")}
+        disabled={!d.canUndo}
+        onClick={d.undo}
+      >
         <Undo2 />
       </button>
-      <button title="Làm lại nét vẽ" disabled={!d.canRedo} onClick={d.redo}>
+      <button
+        title={t("Làm lại nét vẽ")}
+        disabled={!d.canRedo}
+        onClick={d.redo}
+      >
         <Redo2 />
       </button>
       {tools.map(({ kind, title, icon: Icon }) => (
         <button
           key={kind}
-          title={title}
+          title={translate(title)}
           aria-pressed={d.tool === kind}
           onClick={() => d.setTool(kind)}
         >
@@ -84,7 +94,7 @@ export function DrawTools({ drawing: d }: { drawing: Drawing }) {
         {colors.map((color) => (
           <button
             key={color}
-            title={"Màu " + color}
+            title={t("Màu") + " " + color}
             aria-pressed={d.color === color}
             onClick={() => d.setColor(color)}
           >
@@ -93,7 +103,7 @@ export function DrawTools({ drawing: d }: { drawing: Drawing }) {
         ))}
       </div>
       <select
-        aria-label="Độ dày nét"
+        aria-label={t("Độ dày nét")}
         value={d.width}
         onChange={(e) => d.setWidth(Number(e.target.value))}
       >
@@ -191,6 +201,7 @@ export function Ink({
   drawing: Drawing;
   enabled: boolean;
 }) {
+  const { t } = useLanguage();
   const [draft, setDraft] = useState<Stroke>();
   const pointer = useRef<number | null>(null);
   function start(e: PointerEvent<SVGSVGElement>) {
@@ -233,7 +244,7 @@ export function Ink({
   }
   return (
     <svg
-      aria-label="Lớp vẽ"
+      aria-label={t("Lớp vẽ")}
       className={styles.ink}
       data-tool={enabled ? d.tool : undefined}
       onPointerDown={start}

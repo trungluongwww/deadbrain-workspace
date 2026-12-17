@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useState } from "react";
 import {
   Area,
@@ -10,7 +11,7 @@ import {
   ComposedChart,
 } from "recharts";
 import type { Point } from "@/utils/ledger";
-import { fmt, when } from "@/components/finance/format";
+import { when, useMoneyFormat } from "@/components/finance/format";
 import styles from "@/components/finance/finance.module.css";
 
 const ranges = {
@@ -38,6 +39,8 @@ function startDate(latest: string, range: Range) {
 }
 
 export default function SnapshotChart({ series }: { series: Point[] }) {
+  const { t, translate } = useLanguage();
+  const { fmt } = useMoneyFormat();
   const [range, setRange] = useState<Range>("Tất cả");
   const latest = series.at(-1);
   if (!latest) return null;
@@ -52,14 +55,15 @@ export default function SnapshotChart({ series }: { series: Point[] }) {
     <article className={styles.chart}>
       <div className={styles.stats}>
         <div>
-          Số dư · {when(latest.date)}
+          {t("Số dư ·")} {when(latest.date)}
           <b>{fmt(latest.market)} ₫</b>
         </div>
         <div>
-          Vốn ròng<b>{fmt(latest.capital)} ₫</b>
+          {t("Vốn ròng")}
+          <b>{fmt(latest.capital)} ₫</b>
         </div>
         <div>
-          Lãi / lỗ
+          {t("Lãi / lỗ")}
           <b className={latest.profit < 0 ? "negative" : "green"}>
             {fmt(latest.profit)} ₫ ·{" "}
             {latest.percent == null
@@ -74,22 +78,23 @@ export default function SnapshotChart({ series }: { series: Point[] }) {
             <div
               className={styles.ranges}
               role="group"
-              aria-label="Khoảng thời gian"
+              aria-label={t("Khoảng thời gian")}
             >
               {(Object.keys(ranges) as Range[]).map((label) => (
                 <button
                   key={label}
                   type="button"
-                  title={label === "YTD" ? "Từ đầu năm" : label}
+                  title={label === "YTD" ? t("Từ đầu năm") : translate(label)}
                   aria-pressed={range === label}
                   onClick={() => setRange(label)}
                 >
-                  {label}
+                  {translate(label)}
                 </button>
               ))}
             </div>
             <span>
-              {when(first.date)} – {when(latest.date)} · {visible.length} mốc
+              {when(first.date)} – {when(latest.date)} · {visible.length}{" "}
+              {t("mốc", visible.length)}
             </span>
           </div>
           <div className={styles.plot}>
@@ -129,9 +134,9 @@ export default function SnapshotChart({ series }: { series: Point[] }) {
                       <article>
                         <b>{when(p.date)}</b>
                         <p>
-                          Số dư {fmt(p.market)} ₫<br />
-                          Vốn ròng {fmt(p.capital)} ₫<br />
-                          Lãi/lỗ {fmt(p.profit)} ₫
+                          {t("Số dư")} {fmt(p.market)} ₫<br />
+                          {t("Vốn ròng")} {fmt(p.capital)} ₫<br />
+                          {t("Lãi/lỗ")} {fmt(p.profit)} ₫
                         </p>
                       </article>
                     ) : null;
@@ -139,7 +144,7 @@ export default function SnapshotChart({ series }: { series: Point[] }) {
                 />
                 <Area
                   dataKey="market"
-                  name="Số dư"
+                  name={t("Số dư")}
                   stroke="#267753"
                   strokeWidth={2}
                   dot={visible.length === 1}
@@ -148,7 +153,7 @@ export default function SnapshotChart({ series }: { series: Point[] }) {
                 />
                 <Line
                   dataKey="capital"
-                  name="Vốn ròng"
+                  name={t("Vốn ròng")}
                   stroke="#b98742"
                   strokeWidth={2}
                   strokeDasharray="5 4"

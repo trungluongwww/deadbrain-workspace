@@ -1,4 +1,5 @@
-﻿import { useState, useRef, type FormEvent } from "react";
+import { useLanguage } from "@/i18n";
+import { useState, useRef, type FormEvent } from "react";
 import {
   BellRing,
   Bell,
@@ -36,6 +37,7 @@ function TaskForm({
   close?: () => void;
   onAdd?: (deadline: number | null) => void;
 }) {
+  const { t: trans } = useLanguage();
   const { tasks, save, saving, loaded, now } = useTodos();
   const [title, setTitle] = useState(task?.title ?? "");
   const [time, setTime] = useState(
@@ -71,8 +73,8 @@ function TaskForm({
   return (
     <form className={styles.form} onSubmit={submit}>
       <input
-        aria-label="Tên công việc"
-        placeholder="Bạn cần làm gì?"
+        aria-label={trans("Tên công việc")}
+        placeholder={trans("Bạn cần làm gì?")}
         autoFocus={!!task}
         maxLength={240}
         required
@@ -82,7 +84,7 @@ function TaskForm({
       />
       <input
         type="datetime-local"
-        aria-label="Hạn hoàn thành"
+        aria-label={trans("Hạn hoàn thành")}
         required={late}
         min={late ? localTime(now + 60000) : undefined}
         max="9999-12-31T23:59"
@@ -92,10 +94,10 @@ function TaskForm({
       />
       <button className="primary" disabled={!loaded || saving || !title.trim()}>
         {task ? <Check size={17} /> : <Plus size={17} />}
-        {task ? "Lưu" : "Thêm việc"}
+        {task ? trans("Lưu") : trans("Thêm việc")}
       </button>
       {close && (
-        <button type="button" aria-label="Hủy sửa" onClick={close}>
+        <button type="button" aria-label={trans("Hủy sửa")} onClick={close}>
           <X size={18} />
         </button>
       )}
@@ -104,6 +106,7 @@ function TaskForm({
 }
 
 export default function Todos() {
+  const { t: trans, translate, locale } = useLanguage();
   const { tasks, save, now, late, alarm, loaded, saving, error, refresh } =
     useTodos();
   const [edit, setEdit] = useState("");
@@ -158,9 +161,9 @@ export default function Todos() {
               <progress
                 max={tasks.length || 1}
                 value={done}
-                aria-label="Tiến độ"
+                aria-label={trans("Tiến độ")}
               />
-              {done}/{tasks.length} việc đã xong
+              {done}/{tasks.length} {trans("việc đã xong", tasks.length)}
             </div>
           </div>
           <button
@@ -170,27 +173,33 @@ export default function Todos() {
           >
             <Bell size={16} />
             {!alarm.ready
-              ? "Bật và thử chuông"
+              ? trans("Bật và thử chuông")
               : late
-                ? "Đang báo"
-                : "Thử chuông"}
+                ? trans("Đang báo")
+                : trans("Thử chuông")}
           </button>
         </div>
         {alarm.failed && (
           <p role="alert">
-            Không bật được chuông. Hãy kiểm tra quyền âm thanh của trình duyệt.
+            {trans(
+              "Không bật được chuông. Hãy kiểm tra quyền âm thanh của trình duyệt.",
+            )}
           </p>
         )}
         {late > 0 && (
           <div role="alert" className={styles.alert}>
             <BellRing size={21} />
             <div>
-              <strong>{late} việc quá hạn</strong>
+              <strong>
+                {late} {trans("việc quá hạn", late)}
+              </strong>
               <div>
                 {alarm.ready
-                  ? "Chuông lặp mỗi 5 giây."
-                  : "Nhấn bật chuông để nghe nhắc hạn."}{" "}
-                Đánh dấu xong hoặc dời hạn cho từng việc để dừng chuông.
+                  ? trans("Chuông lặp mỗi 5 giây.")
+                  : trans("Nhấn bật chuông để nghe nhắc hạn.")}{" "}
+                {trans(
+                  "Đánh dấu xong hoặc dời hạn cho từng việc để dừng chuông.",
+                )}
               </div>
             </div>
             <button
@@ -200,7 +209,7 @@ export default function Todos() {
                 setFilter("Quá hạn");
               }}
             >
-              Xem ngay
+              {trans("Xem ngay")}
             </button>
           </div>
         )}
@@ -213,14 +222,16 @@ export default function Todos() {
             }}
           />
           <div className={styles.tip}>
-            <Clock3 size={14} /> Đặt ngày giờ để được nhắc mỗi 5 giây khi quá
-            hạn. Có thể để trống.
+            <Clock3 size={14} />{" "}
+            {trans(
+              "Đặt ngày giờ để được nhắc mỗi 5 giây khi quá hạn. Có thể để trống.",
+            )}
           </div>
         </div>
         {error && (
           <div className={styles.alert} role="alert">
-            {error}
-            <button onClick={refresh}>Tải lại</button>
+            {translate(error)}
+            <button onClick={refresh}>{trans("Tải lại")}</button>
           </div>
         )}
         <div className={styles.filters}>
@@ -233,20 +244,20 @@ export default function Todos() {
                 setEdit("");
               }}
             >
-              {name}
+              {translate(name)}
               <span>{items.length}</span>
             </button>
           ))}
           <div
             className={styles.views}
             role="group"
-            aria-label="Chế độ hiển thị"
+            aria-label={trans("Chế độ hiển thị")}
           >
             <button aria-pressed={calendar} onClick={() => setCalendar(true)}>
-              <CalendarDays size={16} /> Lịch
+              <CalendarDays size={16} /> {trans("Lịch")}
             </button>
             <button aria-pressed={!calendar} onClick={() => setCalendar(false)}>
-              <ListChecks size={16} /> Danh sách
+              <ListChecks size={16} /> {trans("Danh sách")}
             </button>
           </div>
         </div>
@@ -274,19 +285,19 @@ export default function Todos() {
               <strong>
                 {!loaded
                   ? error
-                    ? "Chưa tải được công việc"
-                    : "Đang tải…"
+                    ? trans("Chưa tải được công việc")
+                    : trans("Đang tải…")
                   : schedule && tasks.length
                     ? day
-                      ? "Không có việc phù hợp trong ngày này"
-                      : "Không có việc phù hợp trong tháng này"
+                      ? trans("Không có việc phù hợp trong ngày này")
+                      : trans("Không có việc phù hợp trong tháng này")
                     : tasks.length
-                      ? "Không có việc trong mục này"
-                      : "Chưa có công việc"}
+                      ? trans("Không có việc trong mục này")
+                      : trans("Chưa có công việc")}
               </strong>
               {loaded &&
                 !tasks.length &&
-                "Nhập việc đầu tiên ở trên rồi nhấn Enter."}
+                trans("Nhập việc đầu tiên ở trên rồi nhấn Enter.")}
             </div>
           ) : (
             <ul className={styles.list} ref={list}>
@@ -314,8 +325,8 @@ export default function Todos() {
                           <button
                             className={styles.grip}
                             disabled={saving}
-                            aria-label={"Sắp xếp " + t.title}
-                            title="Kéo thả hoặc dùng phím ↑ ↓"
+                            aria-label={trans("Sắp xếp") + " " + t.title}
+                            title={trans("Kéo thả hoặc dùng phím ↑ ↓")}
                             onKeyDown={(e) => {
                               if (
                                 e.key === "ArrowUp" ||
@@ -369,7 +380,7 @@ export default function Todos() {
                         <input
                           type="checkbox"
                           checked={t.done}
-                          aria-label={"Hoàn thành " + t.title}
+                          aria-label={trans("Hoàn thành") + " " + t.title}
                           disabled={saving}
                           onChange={() => update({ ...t, done: !t.done })}
                         />
@@ -383,8 +394,8 @@ export default function Todos() {
                           {t.deadline !== null && (
                             <span>
                               <Clock3 size={13} />
-                              {lateTask && "Quá hạn · "}
-                              {new Date(t.deadline).toLocaleString("vi-VN", {
+                              {lateTask && trans("Quá hạn ·") + " "}
+                              {new Date(t.deadline).toLocaleString(locale, {
                                 hour: "2-digit",
                                 minute: "2-digit",
                                 day: "2-digit",
@@ -398,7 +409,7 @@ export default function Todos() {
                           <button
                             className={styles.delay}
                             disabled={saving}
-                            title="Dời hạn 15 phút tính từ bây giờ"
+                            title={trans("Dời hạn 15 phút tính từ bây giờ")}
                             onClick={() =>
                               update({
                                 ...t,
@@ -407,12 +418,12 @@ export default function Todos() {
                             }
                           >
                             <CalendarPlus size={15} />
-                            +15 phút
+                            {trans("+15 phút")}
                           </button>
                         )}
                         <button
-                          aria-label={"Sửa " + t.title}
-                          title="Sửa việc và hạn"
+                          aria-label={trans("Sửa") + " " + t.title}
+                          title={trans("Sửa việc và hạn")}
                           onClick={() => setEdit(t.id)}
                         >
                           <Pencil size={16} />
@@ -420,10 +431,14 @@ export default function Todos() {
                         {!lateTask && (
                           <button
                             disabled={saving}
-                            aria-label={"Xóa " + t.title}
-                            title="Xóa việc"
+                            aria-label={trans("Xóa") + " " + t.title}
+                            title={trans("Xóa việc")}
                             onClick={() => {
-                              if (confirm("Xóa công việc “" + t.title + "”?"))
+                              if (
+                                confirm(
+                                  trans("Xóa công việc “") + t.title + "”?",
+                                )
+                              )
                                 void save(tasks.filter((v) => v.id !== t.id));
                             }}
                           >
@@ -440,8 +455,8 @@ export default function Todos() {
         </div>
         {!calendar && visible.length > 1 && (
           <div className={styles.tip}>
-            <GripVertical size={15} /> Kéo tay nắm để đổi thứ tự hoặc dùng phím
-            ↑ ↓.
+            <GripVertical size={15} />{" "}
+            {trans("Kéo tay nắm để đổi thứ tự hoặc dùng phím ↑ ↓.")}
           </div>
         )}
       </section>

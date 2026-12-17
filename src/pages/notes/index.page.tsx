@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { Check, Plus, Search, PenLine, FileText, X } from "lucide-react";
 import { useState } from "react";
 import { notes as page } from "@/config/navigation";
@@ -13,6 +14,7 @@ export function getServerSideProps() {
   return { props: { initial: initial.length ? initial : [newNote()] } };
 }
 export default function NotesPage({ initial }: { initial: Note[] }) {
+  const { t, translate, locale } = useLanguage();
   const {
     notes,
     note,
@@ -35,25 +37,25 @@ export default function NotesPage({ initial }: { initial: Note[] }) {
   );
   return (
     <Layout
-      title={page.title}
+      title={translate(page.title)}
       headerActions={
         error ? (
-          "Chưa lưu"
+          t("Chưa lưu")
         ) : saving || deleting ? (
-          "Đang lưu…"
+          t("Đang lưu…")
         ) : note.updated ? (
           <>
             <Check size={15} />
-            Đã lưu
+            {t("Đã lưu")}
           </>
         ) : (
-          "Bản nháp"
+          t("Bản nháp")
         )
       }
     >
       <div className={styles.page}>
         <div className={styles.heading}>
-          <h1>Ghi chú</h1>
+          <h1>{t("Ghi chú")}</h1>
           <button
             className="primary"
             disabled={deleting}
@@ -64,13 +66,13 @@ export default function NotesPage({ initial }: { initial: Note[] }) {
             }}
           >
             <Plus size={17} />
-            Ghi chú mới
+            {t("Ghi chú mới")}
           </button>
         </div>
         {error && (
           <div className={styles.error} role="alert">
-            {error}
-            <button onClick={() => void flush()}>Thử lại</button>
+            {translate(error)}
+            <button onClick={() => void flush()}>{t("Thử lại")}</button>
           </div>
         )}
         <div className={styles.workspace} inert={deleting}>
@@ -82,13 +84,13 @@ export default function NotesPage({ initial }: { initial: Note[] }) {
               <Search size={16} />
               <input
                 type="search"
-                placeholder="Tìm ghi chú…"
-                aria-label="Tìm ghi chú"
+                placeholder={t("Tìm ghi chú…")}
+                aria-label={t("Tìm ghi chú")}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
               />
               <button
-                aria-label="Đóng danh sách"
+                aria-label={t("Đóng danh sách")}
                 onClick={() => setListOpen(false)}
               >
                 <X size={16} />
@@ -112,17 +114,19 @@ export default function NotesPage({ initial }: { initial: Note[] }) {
                       ) : (
                         <FileText size={15} />
                       )}
-                      <span>{n.title.trim() || "Chưa đặt tên"}</span>
+                      <span>{n.title.trim() || t("Chưa đặt tên")}</span>
                     </strong>
                     <span>
                       {preview ||
                         (n.strokes.length
-                          ? n.strokes.length + " nét vẽ"
-                          : "Ghi chú trống")}
+                          ? n.strokes.length +
+                            " " +
+                            t("nét vẽ", n.strokes.length)
+                          : t("Ghi chú trống"))}
                     </span>
                     {n.updated > 0 && (
                       <small>
-                        {new Date(n.updated).toLocaleString("vi-VN", {
+                        {new Date(n.updated).toLocaleString(locale, {
                           timeZone: "Asia/Ho_Chi_Minh",
                           hour: "2-digit",
                           minute: "2-digit",
@@ -135,7 +139,7 @@ export default function NotesPage({ initial }: { initial: Note[] }) {
                   </button>
                 );
               })}
-              {!matches.length && <p>Không tìm thấy ghi chú.</p>}
+              {!matches.length && <p>{t("Không tìm thấy ghi chú.")}</p>}
             </div>
           </div>
           <Editor

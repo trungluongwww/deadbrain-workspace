@@ -22,7 +22,7 @@ function chime(ctx: AudioContext, loop: boolean) {
   return source;
 }
 
-export function useTodoAlarm(active: boolean) {
+export function useAlarm(active: boolean, listen = true) {
   const audio = useRef<AudioContext | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -40,6 +40,11 @@ export function useTodoAlarm(active: boolean) {
     }
   }
   useEffect(() => {
+    if (!listen) {
+      setReady(false);
+      setFailed(false);
+      return;
+    }
     function unlock() {
       if (audio.current?.state !== "running") enable();
     }
@@ -54,7 +59,7 @@ export function useTodoAlarm(active: boolean) {
         audio.current = null;
       }
     };
-  }, []);
+  }, [listen]);
   useEffect(() => {
     if (!active || !ready || !audio.current) return;
     const sound = chime(audio.current, true);
@@ -64,5 +69,5 @@ export function useTodoAlarm(active: boolean) {
     const ctx = enable();
     if (ctx && !active) chime(ctx, false);
   }
-  return { ready, failed, test };
+  return { ready, failed, test, enable };
 }

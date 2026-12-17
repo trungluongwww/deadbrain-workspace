@@ -5,6 +5,7 @@ import {
   Settings,
   ArrowRightLeft,
   CalendarDays,
+  Clock3,
   Youtube,
   type LucideIcon,
 } from "lucide-react";
@@ -26,6 +27,7 @@ export const assets = {
 };
 
 export const notes = { title: "Ghi chú", href: "/notes", icon: NotebookPen };
+export const clock = { title: "Đồng hồ", href: "/clock", icon: Clock3 };
 export const todos = { title: "Todo List", href: "/todos", icon: ListChecks };
 export const expenses = {
   title: "Chi phí",
@@ -38,6 +40,7 @@ export const menuItems: MenuItem[] = [
   assets,
   expenses,
   todos,
+  clock,
   notes,
   youtube,
   settings,

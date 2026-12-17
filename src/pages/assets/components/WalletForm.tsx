@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { keyOf, type Wallet } from "@/utils/ledger";
 import { randomId } from "@/utils/randomId";
@@ -12,6 +13,7 @@ export default function WalletForm({
   wallet?: Wallet;
   close: () => void;
 }) {
+  const { t } = useLanguage();
   const {
     data: { ledger },
     update,
@@ -24,7 +26,7 @@ export default function WalletForm({
       <form
         role="dialog"
         aria-modal="true"
-        aria-label="Thiết lập ví"
+        aria-label={t("Thiết lập ví")}
         className={"modal " + styles.dialog}
         onSubmit={(e) => {
           e.preventDefault();
@@ -39,7 +41,7 @@ export default function WalletForm({
                 name !== wallet?.name,
             )
           )
-            return alert("Tên ví trống hoặc đã tồn tại.");
+            return alert(t("Tên ví trống hoặc đã tồn tại."));
           const next = {
             id: wallet?.id ?? randomId(),
             name,
@@ -61,19 +63,19 @@ export default function WalletForm({
           close();
         }}
       >
-        <h2>{wallet ? "Chỉnh sửa ví" : "Thêm ví"}</h2>
+        <h2>{wallet ? t("Chỉnh sửa ví") : t("Thêm ví")}</h2>
         <label>
-          Tên ví
+          {t("Tên ví")}
           <input
             required
             autoFocus
             name="name"
             defaultValue={wallet?.name}
-            placeholder="Ví dụ, Tiền mặt"
+            placeholder={t("Ví dụ, Tiền mặt")}
           />
         </label>
         <label>
-          Ngày bắt đầu
+          {t("Ngày bắt đầu")}
           <input
             required
             type="date"
@@ -83,7 +85,7 @@ export default function WalletForm({
           />
         </label>
         <label>
-          Số dư ban đầu (₫)
+          {t("Số dư ban đầu (₫)")}
           <Money name="balance" value={wallet?.openingBalance ?? 0} />
         </label>
         {wallet && (
@@ -93,14 +95,14 @@ export default function WalletForm({
               name="archived"
               defaultChecked={wallet.archived}
             />
-            Lưu trữ ví
+            {t("Lưu trữ ví")}
           </label>
         )}
         <footer>
           <button type="button" onClick={close}>
-            Hủy
+            {t("Hủy")}
           </button>
-          <button className="primary">Lưu ví</button>
+          <button className="primary">{t("Lưu ví")}</button>
         </footer>
       </form>
     </div>

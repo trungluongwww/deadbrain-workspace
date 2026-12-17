@@ -1,14 +1,17 @@
+import { useLanguage } from "@/i18n";
 import { useState, useRef } from "react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { day } from "@/utils/workspace";
 import { randomId } from "@/utils/randomId";
 import { signed, type Wallet, type Transaction } from "@/utils/ledger";
 import Money from "@/components/finance/Money";
-import { amount, delta } from "@/components/finance/format";
+import { amount, useMoneyFormat } from "@/components/finance/format";
 import styles from "@/components/finance/finance.module.css";
 import History, { Options, EditActions } from "./History";
 
 export default function Transactions({ wallet }: { wallet?: Wallet }) {
+  const { t } = useLanguage();
+  const { delta } = useMoneyFormat();
   const {
     data: { ledger, settings },
     update,
@@ -53,9 +56,9 @@ export default function Transactions({ wallet }: { wallet?: Wallet }) {
               categoryId: String(f.get("option")) || null,
               note: String(f.get("note")).trim(),
             };
-            if (row.amount <= 0) return alert("Nhập số tiền lớn hơn 0.");
+            if (row.amount <= 0) return alert(t("Nhập số tiền lớn hơn 0."));
             if (row.date < wallets.find((w) => w.id === walletId)!.openingDate)
-              return alert("Ngày giao dịch phải từ ngày bắt đầu của ví.");
+              return alert(t("Ngày giao dịch phải từ ngày bắt đầu của ví."));
             save(
               editing
                 ? ledger.transactions.map((t) => (t.id === row.id ? row : t))
@@ -64,10 +67,10 @@ export default function Transactions({ wallet }: { wallet?: Wallet }) {
             setLast(walletId);
           }}
         >
-          <h2>{editing ? "Sửa" : "Thêm"} giao dịch</h2>
+          <h2>{editing ? t("Sửa giao dịch") : t("Thêm giao dịch")}</h2>
           <div className={styles.fields}>
             <label>
-              Ngày
+              {t("Ngày")}
               <input
                 type="date"
                 required
@@ -77,7 +80,7 @@ export default function Transactions({ wallet }: { wallet?: Wallet }) {
               />
             </label>
             <label>
-              Ví
+              {t("Ví")}
               <select
                 name="wallet"
                 required
@@ -94,33 +97,33 @@ export default function Transactions({ wallet }: { wallet?: Wallet }) {
               </select>
             </label>
             <label>
-              Loại
+              {t("Loại")}
               <select name="type" defaultValue={editing?.type}>
-                <option value="Income">Tiền vào (+)</option>
-                <option value="Expense">Tiền ra (−)</option>
+                <option value="Income">{t("Tiền vào (+)")}</option>
+                <option value="Expense">{t("Tiền ra (−)")}</option>
               </select>
             </label>
             <label>
-              Số tiền (₫)
+              {t("Số tiền (₫)")}
               <Money name="amount" value={editing?.amount} />
             </label>
             <label>
-              Danh mục
+              {t("Danh mục")}
               <Options
                 items={settings.categories}
                 selected={editing?.categoryId}
               />
             </label>
             <label>
-              Ghi chú
+              {t("Ghi chú")}
               <input
                 name="note"
-                placeholder="Tùy chọn"
+                placeholder={t("Tùy chọn")}
                 defaultValue={editing?.note}
               />
             </label>
             <button className="primary">
-              {editing ? "Lưu" : "Thêm giao dịch"}
+              {editing ? t("Lưu") : t("Thêm giao dịch")}
             </button>
           </div>
           {editing && (
@@ -134,23 +137,27 @@ export default function Transactions({ wallet }: { wallet?: Wallet }) {
         </form>
       )}
       {!wallet && (
-        <p>Dòng tiền ra chỉ thay đổi số dư ví. Chi phí tháng được ghi riêng.</p>
+        <p>
+          {t(
+            "Dòng tiền ra chỉ thay đổi số dư ví. Chi phí tháng được ghi riêng.",
+          )}
+        </p>
       )}
       <History
-        title="Lịch sử giao dịch"
+        title={t("Lịch sử giao dịch")}
         rows={ledger.transactions.filter(
           (t) => !filter || t.walletId === filter,
         )}
-        headers={["Ví", "Danh mục", "Số tiền", "Loại"]}
+        headers={[t("Ví"), t("Danh mục"), t("Số tiền"), t("Loại")]}
         searchText={(t) => walletName(t) + " " + category(t)}
-        cells={(t) => (
+        cells={(row) => (
           <>
-            <td>{walletName(t)}</td>
-            <td>{category(t)}</td>
-            <td className={t.type === "Income" ? "green" : "negative"}>
-              {delta(signed(t))}
+            <td>{walletName(row)}</td>
+            <td>{category(row)}</td>
+            <td className={row.type === "Income" ? "green" : "negative"}>
+              {delta(signed(row))}
             </td>
-            <td>{t.type === "Income" ? "Tiền vào" : "Tiền ra"}</td>
+            <td>{row.type === "Income" ? t("Tiền vào") : t("Tiền ra")}</td>
           </>
         )}
         edit={(t) => {
@@ -162,11 +169,11 @@ export default function Transactions({ wallet }: { wallet?: Wallet }) {
       >
         {!wallet && (
           <select
-            aria-label="Lọc ví"
+            aria-label={t("Lọc ví")}
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
           >
-            <option value="">Tất cả ví</option>
+            <option value="">{t("Tất cả ví")}</option>
             {ledger.wallets.map((w) => (
               <option key={w.id} value={w.id}>
                 {w.name}

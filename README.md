@@ -4,6 +4,10 @@ Deadbrain là ứng dụng web cá nhân để viết ghi chú, theo dõi tài s
 
 ## Tính năng
 
+- **Ngôn ngữ** (VI/EN) ở đầu trang, cạnh máy tính, cho phép đổi giữa Tiếng Việt (mặc định) và English. Trình duyệt ghi nhớ lựa chọn trên thiết bị này. Đổi ngôn ngữ chỉ thay đổi giao diện và định dạng hiển thị. Nội dung bạn nhập và đơn vị tiền tệ VND vẫn giữ nguyên.
+
+- **Đồng hồ** tại `/clock` hiển thị giờ trên máy, hỗ trợ bấm giờ, ghi vòng, đặt báo thức một lần và đếm ngược. Nếu giờ báo thức đã qua, ứng dụng sẽ hẹn sang ngày mai. Các bộ đếm tiếp tục chạy khi chuyển trang và được lưu trong phiên của thẻ trình duyệt. Nhấn **Thử chuông** để kiểm tra âm thanh. Giữ thẻ mở và thiết bị hoạt động. Khi đến giờ, chuông lặp mỗi 5 giây cho đến khi bạn nhấn **Tắt chuông**.
+
 - **YouTube** tại `/youtube` lưu video yêu thích trong SQLite. Chọn **Thêm video**, dán link YouTube, kiểm tra tiêu đề và chọn một hoặc nhiều album nếu muốn. Bấm ảnh hoặc tiêu đề để xem ngay trên trang. Khi video kết thúc, ứng dụng tự phát video kế tiếp theo album và từ khóa đang lọc. Trình phát dừng khi hết danh sách hoặc khi video đang xem không còn trong kết quả lọc. Dùng **Mở trên YouTube** nếu video bị hạn chế nhúng. Xóa album vẫn giữ video trong thư viện. Việc lấy tiêu đề, tải ảnh và phát video cần kết nối đến YouTube.
 
 - **Todo List** tại `/todos` hỗ trợ thêm, sửa, lọc và kéo thả công việc. Dùng phím ↑ ↓ khi chọn tay nắm để đổi thứ tự. Hạn hoàn thành theo giờ trên máy. Sau khi mở ứng dụng, nhấn **Bật và thử chuông** nếu trình duyệt chặn âm thanh. Khi có việc quá hạn, chuông lặp mỗi 5 giây trên mọi trang của ứng dụng đến khi bạn đánh dấu xong hoặc dời hạn tất cả các việc quá hạn. Cần giữ ứng dụng mở và thiết bị hoạt động để nghe chuông.

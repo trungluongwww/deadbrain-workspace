@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useState } from "react";
 import {
   ChartNoAxesCombined,
@@ -38,6 +39,7 @@ export default function Card({
   history: () => void;
   move: (id: string) => void;
 }) {
+  const { t, locale } = useLanguage();
   const { kind, entries, unit } = block;
   const Icon = icons[kind];
   const [month, setMonth] = useState(day().slice(0, 7));
@@ -71,16 +73,22 @@ export default function Card({
           className="drag"
           draggable
           onDragStart={(e) => e.dataTransfer.setData("text/plain", block.id)}
-          title="Kéo để sắp xếp"
+          title={t("Kéo để sắp xếp")}
         >
           <GripVertical size={17} />
         </div>
         {kind !== "note" && (
-          <button aria-label={"Thêm vào " + block.title} onClick={() => edit()}>
+          <button
+            aria-label={t("Thêm vào") + " " + block.title}
+            onClick={() => edit()}
+          >
             <Plus size={19} />
           </button>
         )}
-        <button aria-label={"Tùy chỉnh " + block.title} onClick={settings}>
+        <button
+          aria-label={t("Tùy chỉnh") + " " + block.title}
+          onClick={settings}
+        >
           <Ellipsis size={19} />
         </button>
       </header>
@@ -89,7 +97,7 @@ export default function Card({
           <div className="hills" />
           <textarea
             aria-label={block.title}
-            placeholder="Viết ghi chú…"
+            placeholder={t("Viết ghi chú…")}
             value={block.body}
             onChange={(e) => update({ ...block, body: e.target.value })}
           />
@@ -141,7 +149,7 @@ export default function Card({
             <button>
               <Plus size={16} />
             </button>
-            <input name="task" placeholder="Thêm công việc" />
+            <input name="task" placeholder={t("Thêm công việc")} />
           </form>
         </>
       ) : (
@@ -152,6 +160,7 @@ export default function Card({
                 {amount(
                   visible.reduce((a, b) => a + b.value, 0),
                   unit,
+                  locale,
                 )}
               </strong>
               <input
@@ -164,7 +173,7 @@ export default function Card({
           {!visible.length ? (
             <button className="empty" onClick={() => edit()}>
               <Plus />
-              Thêm dữ liệu
+              {t("Thêm dữ liệu")}
             </button>
           ) : kind === "tracker" || kind === "number" ? (
             <Chart
@@ -196,7 +205,7 @@ export default function Card({
                     <small>{shortDate(item.date)}</small>
                     <strong className={positive ? "green" : ""}>
                       {positive ? "+" : ""}
-                      {amount(item.value, unit)}
+                      {amount(item.value, unit, locale)}
                     </strong>
                   </button>
                 );
@@ -204,7 +213,7 @@ export default function Card({
           )}
           {entries.length > 0 && (
             <button className="history" onClick={history}>
-              Xem tất cả ({entries.length})
+              {t("Xem tất cả")} ({entries.length})
             </button>
           )}
         </>

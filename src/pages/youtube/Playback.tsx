@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import {
   createContext,
   useContext,
@@ -68,6 +69,7 @@ export function PlaybackProvider({ children }: { children: ReactNode }) {
 }
 
 function PersistentPlayer({ video }: { video: Video }) {
+  const { t } = useLanguage();
   const { slot, next, setPlaying } = usePlayback();
   const panel = useRef<HTMLDivElement>(null);
   const [left, setLeft] = useState(false);
@@ -109,20 +111,20 @@ function PersistentPlayer({ video }: { video: Video }) {
       />
       {!slot && (
         <div className={s.controls}>
-          <Link href={youtube.href} title="Quay lại YouTube">
+          <Link href={youtube.href} title={t("Quay lại YouTube")}>
             <Maximize2 size={16} />
             <span>{video.title}</span>
           </Link>
           <button
-            title="Đổi góc"
-            aria-label="Đổi góc trình phát"
+            title={t("Đổi góc")}
+            aria-label={t("Đổi góc trình phát")}
             onClick={() => setLeft(!left)}
           >
             <ArrowLeftRight size={16} />
           </button>
           <button
-            title="Đóng"
-            aria-label="Đóng trình phát"
+            title={t("Đóng")}
+            aria-label={t("Đóng trình phát")}
             onClick={() => setPlaying("")}
           >
             <X size={18} />

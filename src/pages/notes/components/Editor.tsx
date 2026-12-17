@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { useState, useRef, useEffect } from "react";
 import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -25,6 +26,7 @@ const extensions = [
 ];
 
 export default function Editor({ note, edit, discard, toggleList }: Props) {
+  const { t } = useLanguage();
   const [drawing, setDrawing] = useState(false);
   const [scale, setScale] = useState(1);
   const [zoom, setZoom] = useState<number>();
@@ -35,7 +37,7 @@ export default function Editor({ note, edit, discard, toggleList }: Props) {
     content: note.doc,
     editorProps: {
       attributes: {
-        "aria-label": "Nội dung ghi chú",
+        "aria-label": t("Nội dung ghi chú"),
         role: "textbox",
         "aria-multiline": "true",
       },
@@ -67,29 +69,33 @@ export default function Editor({ note, edit, discard, toggleList }: Props) {
       <div className={styles.title}>
         <button
           className={styles.listButton}
-          aria-label="Danh sách ghi chú"
+          aria-label={t("Danh sách ghi chú")}
           onClick={toggleList}
         >
           <PanelLeft />
         </button>
         <input
-          aria-label="Tiêu đề ghi chú"
+          aria-label={t("Tiêu đề ghi chú")}
           maxLength={250}
-          placeholder="Chưa đặt tên"
+          placeholder={t("Chưa đặt tên")}
           value={note.title}
           onChange={(e) => edit({ title: e.target.value })}
         />
         <div className={styles.modes}>
           <button aria-pressed={!drawing} onClick={() => changeMode(false)}>
             <Type />
-            Văn bản
+            {t("Văn bản")}
           </button>
           <button aria-pressed={drawing} onClick={() => changeMode(true)}>
             <PenLine />
-            Vẽ
+            {t("Vẽ")}
           </button>
         </div>
-        <button title="Xóa ghi chú" className={styles.trash} onClick={discard}>
+        <button
+          title={t("Xóa ghi chú")}
+          className={styles.trash}
+          onClick={discard}
+        >
           <Trash2 />
         </button>
       </div>
@@ -111,6 +117,9 @@ export default function Editor({ note, edit, discard, toggleList }: Props) {
             data-empty={editor?.isEmpty && !drawing && !note.strokes.length}
             style={
               {
+                "--empty-note": JSON.stringify(
+                  t("Bắt đầu viết hoặc chọn Vẽ để phác thảo…"),
+                ),
                 "--page-height": Math.max(1020, bottom) + "px",
               } as React.CSSProperties
             }
@@ -122,24 +131,24 @@ export default function Editor({ note, edit, discard, toggleList }: Props) {
         <span>
           {drawing
             ? ink.tool === "eraser"
-              ? "Chạm vào nét muốn xóa"
+              ? t("Chạm vào nét muốn xóa")
               : ink.tool === "ellipse" || ink.tool === "rectangle"
-                ? "Giữ Shift để vẽ tròn hoặc vuông"
-                : "Kéo trên giấy để vẽ"
-            : "Văn bản"}
+                ? t("Giữ Shift để vẽ tròn hoặc vuông")
+                : t("Kéo trên giấy để vẽ")
+            : t("Văn bản")}
         </span>
         <button
-          title="Thu nhỏ"
+          title={t("Thu nhỏ")}
           disabled={ratio <= 0.3}
           onClick={() => setZoom(Math.max(0.3, ratio - 0.1))}
         >
           <Minus />
         </button>
-        <button title="Vừa chiều rộng" onClick={() => setZoom(undefined)}>
+        <button title={t("Vừa chiều rộng")} onClick={() => setZoom(undefined)}>
           {Math.round(ratio * 100)}%
         </button>
         <button
-          title="Phóng to"
+          title={t("Phóng to")}
           disabled={ratio >= 2}
           onClick={() => setZoom(Math.min(2, ratio + 0.1))}
         >

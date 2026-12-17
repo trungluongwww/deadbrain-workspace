@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import {
   Bold,
   Italic,
@@ -41,6 +42,7 @@ function convert(editor: Editor, upper: boolean) {
 }
 
 export default function TextTools({ editor }: { editor: Editor }) {
+  const { t } = useLanguage();
   const state = useEditorState({
     editor,
     selector: ({ editor: e }) => ({
@@ -66,37 +68,37 @@ export default function TextTools({ editor }: { editor: Editor }) {
     {
       mark: "bold",
       icon: Bold,
-      title: "In đậm (Ctrl+B)",
+      title: t("In đậm (Ctrl+B)"),
       run: () => editor.chain().focus().toggleBold().run(),
     },
     {
       mark: "italic",
       icon: Italic,
-      title: "In nghiêng (Ctrl+I)",
+      title: t("In nghiêng (Ctrl+I)"),
       run: () => editor.chain().focus().toggleItalic().run(),
     },
     {
       mark: "underline",
       icon: Underline,
-      title: "Gạch chân (Ctrl+U)",
+      title: t("Gạch chân (Ctrl+U)"),
       run: () => editor.chain().focus().toggleUnderline().run(),
     },
     {
       mark: "strike",
       icon: Strikethrough,
-      title: "Gạch ngang",
+      title: t("Gạch ngang"),
       run: () => editor.chain().focus().toggleStrike().run(),
     },
     {
       mark: "bulletList",
       icon: List,
-      title: "Gạch đầu dòng",
+      title: t("Gạch đầu dòng"),
       run: () => editor.chain().focus().toggleBulletList().run(),
     },
     {
       mark: "orderedList",
       icon: ListOrdered,
-      title: "Danh sách đánh số",
+      title: t("Danh sách đánh số"),
       run: () => editor.chain().focus().toggleOrderedList().run(),
     },
   ];
@@ -108,21 +110,21 @@ export default function TextTools({ editor }: { editor: Editor }) {
       }}
     >
       <button
-        title="Hoàn tác"
+        title={t("Hoàn tác")}
         disabled={!state.undo}
         onClick={() => editor.chain().focus().undo().run()}
       >
         <Undo2 />
       </button>
       <button
-        title="Làm lại"
+        title={t("Làm lại")}
         disabled={!state.redo}
         onClick={() => editor.chain().focus().redo().run()}
       >
         <Redo2 />
       </button>
       <select
-        aria-label="Kiểu đoạn"
+        aria-label={t("Kiểu đoạn")}
         value={state.heading}
         onChange={(e) => {
           const level = Number(e.target.value);
@@ -131,9 +133,9 @@ export default function TextTools({ editor }: { editor: Editor }) {
           else editor.chain().focus().setParagraph().run();
         }}
       >
-        <option value={0}>Văn bản</option>
-        <option value={1}>Tiêu đề 1</option>
-        <option value={2}>Tiêu đề 2</option>
+        <option value={0}>{t("Văn bản")}</option>
+        <option value={1}>{t("Tiêu đề 1")}</option>
+        <option value={2}>{t("Tiêu đề 2")}</option>
       </select>
       {actions.map(({ mark, title, icon: Icon, run }) => (
         <button
@@ -146,21 +148,21 @@ export default function TextTools({ editor }: { editor: Editor }) {
         </button>
       ))}
       <button
-        title="Chuyển vùng chọn thành chữ hoa"
+        title={t("Chuyển vùng chọn thành chữ hoa")}
         disabled={state.empty}
         onClick={() => convert(editor, true)}
       >
         <CaseUpper />
       </button>
       <button
-        title="Chuyển vùng chọn thành chữ thường"
+        title={t("Chuyển vùng chọn thành chữ thường")}
         disabled={state.empty}
         onClick={() => convert(editor, false)}
       >
         <CaseLower />
       </button>
       <button
-        title="Xóa định dạng"
+        title={t("Xóa định dạng")}
         onClick={() =>
           editor.chain().focus().unsetAllMarks().clearNodes().run()
         }

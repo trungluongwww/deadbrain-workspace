@@ -232,7 +232,7 @@
   margin: 0;
 }
 .document[data-empty="true"] :global(.tiptap) > p:first-child:before {
-  content: "Bắt đầu viết hoặc chọn Vẽ để phác thảo…";
+  content: var(--empty-note);
   float: left;
   height: 0;
   color: #99a39d;

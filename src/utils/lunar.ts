@@ -11,6 +11,7 @@ export function lunarDay(year: number, month: number, day: number) {
   return {
     lucky,
     short: date + (lunar.leap_month ? "N" : ""),
-    label: `Âm lịch ${date}${lunar.leap_month ? " nhuận" : ""} · ${lucky ? "Hoàng đạo" : "Hắc đạo"}`,
+    date,
+    leap: lunar.leap_month,
   };
 }

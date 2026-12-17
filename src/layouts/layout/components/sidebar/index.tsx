@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import { HardDrive, Search } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
@@ -9,6 +10,7 @@ import styles from "../../index.module.css";
 
 type Props = { onSearch: () => void; onNavigate: () => void };
 export default function Sidebar({ onSearch, onNavigate }: Props) {
+  const { t, translate } = useLanguage();
   const { pathname } = useRouter();
   const { tasks, loaded } = useTodos();
   const remaining = tasks.filter((task) => !task.done).length;
@@ -20,7 +22,8 @@ export default function Sidebar({ onSearch, onNavigate }: Props) {
       </div>
       <button className={styles.search} onClick={onSearch}>
         <Search size={17} />
-        Tìm kiếm<kbd>Ctrl K</kbd>
+        {t("Tìm kiếm")}
+        <kbd>Ctrl K</kbd>
       </button>
       {menuItems.map(({ href, title, icon: Icon }) => {
         const active = pathname === href || pathname.startsWith(href + "/");
@@ -34,11 +37,11 @@ export default function Sidebar({ onSearch, onNavigate }: Props) {
             onClick={onNavigate}
           >
             <Icon size={18} />
-            {title}
+            {translate(title)}
             {href === todos.href && loaded && (
               <span
                 className={styles.todoCount}
-                title={remaining + " việc chưa hoàn thành"}
+                title={remaining + " " + t("việc chưa hoàn thành", remaining)}
               >
                 {remaining}
               </span>
@@ -47,9 +50,8 @@ export default function Sidebar({ onSearch, onNavigate }: Props) {
         );
       })}
       <div className={styles.local}>
-        <HardDrive size={17} />
-        Lưu trên máy
-        <span />
+        <HardDrive size={16} aria-hidden="true" />
+        {t("Lưu trên máy")}
       </div>
     </aside>
   );

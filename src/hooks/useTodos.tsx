@@ -1,4 +1,5 @@
-﻿import Link from "next/link";
+import { useLanguage } from "@/i18n";
+import Link from "next/link";
 import { useRouter } from "next/router";
 import { BellRing } from "lucide-react";
 import {
@@ -13,7 +14,7 @@ import {
 import { todos } from "@/config/navigation";
 import { loadTodos, saveTodos } from "@/repositories/todoRepository";
 import { overdue, type Todo, type TodoList } from "@/utils/todos";
-import { useTodoAlarm } from "./useTodoAlarm";
+import { useAlarm } from "./useAlarm";
 
 function useList() {
   const [data, setData] = useState<TodoList>();
@@ -85,7 +86,7 @@ function useList() {
     }
   }
   const late = tasks.filter((t) => overdue(t, now)).length;
-  const alarm = useTodoAlarm(late > 0);
+  const alarm = useAlarm(late > 0);
   return {
     tasks,
     now,
@@ -104,6 +105,7 @@ export function useTodos() {
   return useContext(Context)!;
 }
 export function TodoProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const list = useList();
   const { pathname } = useRouter();
   return (
@@ -111,8 +113,8 @@ export function TodoProvider({ children }: { children: ReactNode }) {
       {children}
       {list.late > 0 && pathname !== todos.href && (
         <Link className="todo-alert" role="alert" href={todos.href}>
-          <BellRing size={18} /> {list.late} việc quá hạn ·{" "}
-          {list.alarm.ready ? "Mở Todo List" : "Mở và bật chuông"}
+          <BellRing size={18} /> {list.late} {t("việc quá hạn", list.late)} ·{" "}
+          {list.alarm.ready ? t("Mở Todo List") : t("Mở và bật chuông")}
         </Link>
       )}
     </Context.Provider>

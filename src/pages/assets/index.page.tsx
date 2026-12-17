@@ -1,3 +1,4 @@
+import { useLanguage } from "@/i18n";
 import type { GetServerSidePropsContext } from "next";
 import { useRouter } from "next/router";
 import { Fragment, useState } from "react";
@@ -21,6 +22,7 @@ export function getServerSideProps({ query }: GetServerSidePropsContext) {
   return financeProps();
 }
 export default function AssetsPage() {
+  const { t } = useLanguage();
   const {
     data: { ledger },
     update,
@@ -44,13 +46,13 @@ export default function AssetsPage() {
     );
   }
   return (
-    <FinanceLayout title="Tài sản">
+    <FinanceLayout title={t("Tài sản")}>
       {wallet && points ? (
         <Fragment key={"detail:" + wallet.id}>
           <div className="heading">
             <button onClick={() => navigate(undefined, "")}>
               <ArrowLeft size={16} />
-              Tất cả ví
+              {t("Tất cả ví")}
             </button>
             <div className={styles.actions}>
               {!wallet.archived && (
@@ -67,19 +69,19 @@ export default function AssetsPage() {
                   }
                 >
                   <Star size={16} fill={isDefault ? "currentColor" : "none"} />
-                  {isDefault ? "Bỏ mặc định" : "Đặt làm mặc định"}
+                  {isDefault ? t("Bỏ mặc định") : t("Đặt làm mặc định")}
                 </button>
               )}
               <button className={styles.upload} onClick={() => edit(wallet)}>
                 <Pencil size={15} />
-                Chỉnh sửa ví
+                {t("Chỉnh sửa ví")}
               </button>
             </div>
           </div>
           <div className="heading">
             <h1>
               {wallet.name}
-              {wallet.archived ? " · Đã lưu trữ" : ""}
+              {wallet.archived ? " " + t("· Đã lưu trữ") : ""}
             </h1>
           </div>
           <SnapshotChart
@@ -87,7 +89,7 @@ export default function AssetsPage() {
           />
           <Snapshots wallet={wallet} points={points} />
           <details className={styles.closes}>
-            <summary>Giao dịch</summary>
+            <summary>{t("Giao dịch")}</summary>
             <Transactions wallet={wallet} />
           </details>
         </Fragment>
@@ -101,26 +103,27 @@ export default function AssetsPage() {
           >
             <button className="primary" onClick={() => edit("new")}>
               <Plus size={16} />
-              Thêm ví
+              {t("Thêm ví")}
             </button>
           </AssetsHeader>
           <div className={styles.tabs}>
             <button aria-pressed={!all} onClick={() => navigate()}>
-              Tổng quan
+              {t("Tổng quan")}
             </button>
             <button aria-pressed={all} onClick={() => navigate("transactions")}>
-              Giao dịch
+              {t("Giao dịch")}
             </button>
           </div>
           {!ledger.wallets.length ? (
             <article>
-              <h2>Tạo ví đầu tiên</h2>
+              <h2>{t("Tạo ví đầu tiên")}</h2>
               <p>
-                Đặt tên ví và nhập số dư ban đầu để theo dõi dòng tiền và giá
-                trị tài sản.
+                {t(
+                  "Đặt tên ví và nhập số dư ban đầu để theo dõi dòng tiền và giá trị tài sản.",
+                )}
               </p>
               <button className="primary" onClick={() => edit("new")}>
-                Tạo ví
+                {t("Tạo ví")}
               </button>
             </article>
           ) : all ? (
