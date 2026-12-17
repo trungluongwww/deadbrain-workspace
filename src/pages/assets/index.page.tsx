@@ -86,7 +86,10 @@ export default function AssetsPage() {
             series={points.series.filter((p) => p.date <= today)}
           />
           <Snapshots wallet={wallet} points={points} />
-          <Transactions wallet={wallet} />
+          <details className={styles.closes}>
+            <summary>Giao dịch</summary>
+            <Transactions wallet={wallet} />
+          </details>
         </Fragment>
       ) : (
         <Fragment key="overview">

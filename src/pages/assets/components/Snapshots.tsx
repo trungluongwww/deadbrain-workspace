@@ -143,7 +143,7 @@ export default function Snapshots({
         Số dư cuối ngày đã bao gồm mọi giao dịch trong ngày. Lãi/lỗ (%) = (Số dư
         − Vốn ròng) / Số dư × 100.
       </p>
-      <details className={styles.closes}>
+      <details className={styles.closes} open>
         <summary>Lịch sử chốt số dư ({points.history.length})</summary>
         <History
           title="Biến động số dư"
