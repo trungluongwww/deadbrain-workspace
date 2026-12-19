@@ -4,6 +4,7 @@ import { ArrowUp, ArrowDown, Pencil, Trash2, Plus } from "lucide-react";
 import FinanceLayout from "@/components/finance/FinanceLayout";
 import styles from "@/components/finance/finance.module.css";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { saveReminders, useReminders } from "@/hooks/useReminders";
 import { financeProps } from "@/server/financeProps";
 import { keyOf, type SelectOption } from "@/utils/ledger";
 import { randomId } from "@/utils/randomId";
@@ -12,6 +13,7 @@ export const getServerSideProps = financeProps;
 const groups = {
   categories: "Danh mục giao dịch",
   reasons: "Lý do biến động tài sản",
+  reminders: "Lời tự nhắc",
 } as const;
 type Group = keyof typeof groups;
 export default function Settings() {
@@ -33,12 +35,70 @@ export default function Settings() {
           </button>
         ))}
       </div>
-      <OptionManager key={group} group={group} />
+      {group === "reminders" ? (
+        <ReminderSettings />
+      ) : (
+        <OptionManager key={group} group={group} />
+      )}
     </FinanceLayout>
   );
 }
 
-function OptionManager({ group }: { group: Group }) {
+function ReminderSettings() {
+  const { t } = useLanguage();
+  const saved = useReminders();
+  const [draft, setDraft] = useState<string>();
+  const [failed, setFailed] = useState(false);
+  return (
+    <article>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          try {
+            saveReminders(
+              (draft ?? saved)
+                .split("\n")
+                .map((line) => line.trim())
+                .filter(Boolean)
+                .join("\n"),
+            );
+            setDraft(undefined);
+            setFailed(false);
+          } catch {
+            setFailed(true);
+          }
+        }}
+      >
+        <label>
+          <b>{t("Lời tự nhắc")}</b>
+          <textarea
+            className={styles.reminderInput}
+            rows={4}
+            placeholder={t("Mỗi ngày tiến một bước nhỏ.")}
+            value={draft ?? saved}
+            onChange={(event) => setDraft(event.target.value)}
+            aria-describedby="reminder-help"
+          />
+        </label>
+        <p id="reminder-help">
+          {t(
+            "Mỗi dòng một câu. Để trống rồi lưu để ẩn. Chỉ lưu trên trình duyệt này.",
+          )}
+        </p>
+        {failed && (
+          <p role="alert">
+            {t("Không thể lưu lời tự nhắc trên trình duyệt này.")}
+          </p>
+        )}
+        <button className="primary" disabled={draft === undefined}>
+          {t("Lưu")}
+        </button>
+      </form>
+    </article>
+  );
+}
+
+function OptionManager({ group }: { group: Exclude<Group, "reminders"> }) {
   const { t, optionLabel } = useLanguage();
   const {
     data: { settings, ledger },

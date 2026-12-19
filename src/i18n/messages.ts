@@ -232,6 +232,12 @@ export const english = {
   "Ghi chú trống": "Empty note",
   "Không tìm thấy ghi chú.": "No notes found.",
   "Danh mục giao dịch": "Transaction categories",
+  "Lời tự nhắc": "Personal reminders",
+  "Mỗi ngày tiến một bước nhỏ.": "Take one small step each day.",
+  "Mỗi dòng một câu. Để trống rồi lưu để ẩn. Chỉ lưu trên trình duyệt này.":
+    "One reminder per line. Clear and save to hide. Saved only in this browser.",
+  "Không thể lưu lời tự nhắc trên trình duyệt này.":
+    "Could not save reminders in this browser.",
   "Lý do biến động tài sản": "Reasons for balance changes",
   "Tên trống hoặc đã tồn tại.": "Enter a unique name.",
   "Nhập tên lựa chọn": "Enter option name",

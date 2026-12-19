@@ -1,6 +1,9 @@
 import Head from "next/head";
 import { useEffect, useState, type ReactNode } from "react";
 import { brand } from "@/config/brand";
+import { Quote } from "lucide-react";
+import { useReminders } from "@/hooks/useReminders";
+import { useLanguage } from "@/i18n";
 import type { BreadcrumbItem } from "./components/breadcrumb";
 import Header from "./components/header";
 import Sidebar from "./components/sidebar";
@@ -53,6 +56,7 @@ export default function Layout({
         >
           {headerActions}
         </Header>
+        <Reminders />
         {children}
       </main>
       {searching && (
@@ -62,5 +66,17 @@ export default function Layout({
         />
       )}
     </div>
+  );
+}
+
+function Reminders() {
+  const { t } = useLanguage();
+  const text = useReminders();
+  if (!text) return null;
+  return (
+    <aside className={styles.reminders} aria-label={t("Lời tự nhắc")}>
+      <Quote size={18} aria-hidden="true" />
+      <div>{text}</div>
+    </aside>
   );
 }

@@ -1,6 +1,15 @@
+main:has(> .page) {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+main:has(> .page) > * {
+  flex-shrink: 0;
+}
 .page {
   max-width: 1460px;
-  height: calc(100dvh - 64px);
+  width: 100%;
+  flex: 1;
   min-height: 480px;
   margin: auto;
   padding: 24px 3% 22px;
