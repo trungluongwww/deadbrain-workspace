@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ConfirmModal";
 import { useLanguage } from "@/i18n";
 import { useState, useRef, type FormEvent } from "react";
 import {
@@ -107,6 +108,7 @@ function TaskForm({
 
 export default function Todos() {
   const { t: trans, translate, locale } = useLanguage();
+  const ask = useConfirm();
   const { tasks, save, now, late, alarm, loaded, saving, error, refresh } =
     useTodos();
   const [edit, setEdit] = useState("");
@@ -433,9 +435,9 @@ export default function Todos() {
                             disabled={saving}
                             aria-label={trans("Xóa") + " " + t.title}
                             title={trans("Xóa việc")}
-                            onClick={() => {
+                            onClick={async () => {
                               if (
-                                confirm(
+                                await ask(
                                   trans("Xóa công việc “") + t.title + "”?",
                                 )
                               )

@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ConfirmModal";
 import { useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUp, Plus, X, ChevronRight } from "lucide-react";
 import { useLanguage } from "@/i18n";
@@ -23,6 +24,7 @@ export default function Quotes({
   | { remove: (symbol: string) => void; open?: never }
 )) {
   const { t, locale } = useLanguage();
+  const ask = useConfirm();
   const card = useRef<HTMLDivElement>(null);
   const snapshot = useMarketPrices(list, open ? card : undefined);
   const [sort, setSort] = useState<{ key: Column; asc: boolean }>();
@@ -271,8 +273,13 @@ export default function Quotes({
                               className={s.icon}
                               title={removeLabel}
                               aria-label={removeLabel}
-                              onClick={() => {
-                                if (confirm(t("Xóa “") + r.name + "”?"))
+                              onClick={async () => {
+                                if (
+                                  await ask(
+                                    t("Bỏ theo dõi “") + r.name + "”?",
+                                    t("Bỏ theo dõi"),
+                                  )
+                                )
                                   remove(r.symbol);
                               }}
                             >

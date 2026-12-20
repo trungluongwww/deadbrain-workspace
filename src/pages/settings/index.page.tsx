@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ConfirmModal";
 import { useLanguage } from "@/i18n";
 import { useState } from "react";
 import { ArrowUp, ArrowDown, Pencil, Trash2, Plus } from "lucide-react";
@@ -100,6 +101,7 @@ function ReminderSettings() {
 
 function OptionManager({ group }: { group: Exclude<Group, "reminders"> }) {
   const { t, optionLabel } = useLanguage();
+  const ask = useConfirm();
   const {
     data: { settings, ledger },
     update,
@@ -222,8 +224,8 @@ function OptionManager({ group }: { group: Exclude<Group, "reminders"> }) {
             aria-label={t("Xóa") + " " + optionLabel(o)}
             disabled={used.has(o.id)}
             title={used.has(o.id) ? t("Đã sử dụng trong lịch sử") : t("Xóa")}
-            onClick={() => {
-              if (confirm(t("Xóa") + " " + optionLabel(o) + "?")) {
+            onClick={async () => {
+              if (await ask(t("Xóa") + " " + optionLabel(o) + "?")) {
                 save(list.filter((x) => x !== o));
                 if (editing?.id === o.id) edit(undefined);
               }

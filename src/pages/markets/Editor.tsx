@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ConfirmModal";
 import { useEffect, useRef, useState } from "react";
 import { Search, Trash2 } from "lucide-react";
 import { useLanguage } from "@/i18n";
@@ -52,6 +53,7 @@ export default function Editor({
   save: (next?: Watchlist) => void;
 }) {
   const { t, translate } = useLanguage();
+  const ask = useConfirm();
   const dialog = useRef<HTMLDialogElement>(null);
   const [value, setValue] = useState(mode === "edit" ? list!.name : "");
   const [items, setItems] = useState<Instrument[]>([]);
@@ -195,9 +197,9 @@ export default function Editor({
               type="button"
               className={s.delete}
               disabled={busy}
-              onClick={() => {
+              onClick={async () => {
                 if (
-                  confirm(t("Xóa danh mục và toàn bộ mã trong danh mục này?"))
+                  await ask(t("Xóa danh mục và toàn bộ mã trong danh mục này?"))
                 )
                   save();
               }}

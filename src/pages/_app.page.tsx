@@ -1,4 +1,5 @@
 import { ClockProvider } from "@/hooks/useClock";
+import { ConfirmProvider } from "@/components/ConfirmModal";
 import { LanguageProvider } from "@/i18n";
 import type { AppProps } from "next/app";
 import "@fontsource-variable/inter";
@@ -27,13 +28,15 @@ export default function App({ Component, pageProps }: AppProps) {
       <ClockProvider>
         <TodoProvider>
           <PlaybackProvider>
-            {pageProps.workspace ? (
-              <WorkspaceProvider initial={pageProps.workspace}>
+            <ConfirmProvider>
+              {pageProps.workspace ? (
+                <WorkspaceProvider initial={pageProps.workspace}>
+                  <Component {...pageProps} />
+                </WorkspaceProvider>
+              ) : (
                 <Component {...pageProps} />
-              </WorkspaceProvider>
-            ) : (
-              <Component {...pageProps} />
-            )}
+              )}
+            </ConfirmProvider>
           </PlaybackProvider>
         </TodoProvider>
       </ClockProvider>

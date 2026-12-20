@@ -116,6 +116,8 @@ export const english = {
   "việc chưa hoàn thành": "tasks remaining",
   "Lưu trên máy": "Stored locally",
   Hủy: "Cancel",
+  "Xác nhận": "Confirm",
+  "Bỏ theo dõi “": "Stop tracking “",
   "Không chọn": "None",
   "Thêm tại Cài đặt": "Add in Settings",
   "(đã tắt)": "(disabled)",
