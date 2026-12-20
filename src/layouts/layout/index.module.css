@@ -7,17 +7,17 @@
   align-items: flex-start;
   gap: 12px;
   padding: 12px 4%;
-  background: #edf5ef;
-  color: #205f44;
-  border-bottom: 1px solid #dce9df;
-  font-size: 16px;
-  font-weight: 550;
+  background: #fff3b0;
+  color: #252525;
+  font-size: 17px;
+  font-weight: 600;
   line-height: 1.65;
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
 .reminders svg {
-  margin-top: 4px;
+  margin-top: 5px;
+  color: #b77900;
 }
 .reminders div {
   max-width: 72ch;
