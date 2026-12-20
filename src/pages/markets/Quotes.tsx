@@ -1,0 +1,304 @@
+import { useRef, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, Plus, X, ChevronRight } from "lucide-react";
+import { useLanguage } from "@/i18n";
+import { useMarketPrices } from "@/hooks/useMarketPrices";
+import type { Quote, Watchlist } from "@/utils/markets";
+import s from "./index.module.css";
+type Column = "name" | "symbol" | keyof Omit<Quote, "currency" | "decimals">;
+
+export default function Quotes({
+  list,
+  busy,
+  add,
+  remove,
+  open,
+  handle,
+}: {
+  list: Watchlist;
+  busy: boolean;
+  add: () => void;
+  handle?: ReactNode;
+} & (
+  | { open: () => void; remove?: never }
+  | { remove: (symbol: string) => void; open?: never }
+)) {
+  const { t, locale } = useLanguage();
+  const card = useRef<HTMLDivElement>(null);
+  const snapshot = useMarketPrices(list, open ? card : undefined);
+  const [sort, setSort] = useState<{ key: Column; asc: boolean }>();
+  const columns: [Column, string][] = open
+    ? [
+        ["symbol", t("Mã")],
+        ["price", t("Giá")],
+        ["percent", "%"],
+        ["volume", t("KL")],
+      ]
+    : [
+        ["name", t("Tài sản")],
+        ["price", t("Mới nhất")],
+        ["percent", "% " + t("Thay đổi")],
+        ["change", t("Thay đổi")],
+        ["open", t("Mở cửa")],
+        ["high", t("Cao")],
+        ["low", t("Thấp")],
+        ["volume", t("Khối lượng")],
+        ["time", t("Thời gian")],
+      ];
+  const rows = list.items.map((item) => {
+    const entry = snapshot?.prices[item.symbol];
+    return {
+      ...item,
+      ...entry?.quote,
+      stale: snapshot?.failed || entry?.stale,
+    };
+  });
+  if (sort)
+    rows.sort((a, b) => {
+      const left = a[sort.key],
+        right = b[sort.key];
+      if (left == null || right == null)
+        return left == null ? (right == null ? 0 : 1) : -1;
+      return (
+        (sort.asc ? 1 : -1) *
+        (typeof left === "string"
+          ? left.localeCompare(String(right), locale)
+          : left - Number(right))
+      );
+    });
+  const changes = rows.flatMap((r) =>
+    r.change == null || r.stale ? [] : [r.change],
+  );
+  const signed = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    signDisplay: "exceptZero",
+  });
+  const compact = new Intl.NumberFormat(locale, {
+    notation: "compact",
+    maximumFractionDigits: 2,
+  });
+  const date = new Intl.DateTimeFormat(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+  function number(n?: number | null, decimals = 2, showSign = false) {
+    if (n == null) return "—";
+    const digits =
+      n !== 0 && Math.abs(n) < 0.01
+        ? Math.max(
+            decimals,
+            Math.min(12, 2 - Math.floor(Math.log10(Math.abs(n)))),
+          )
+        : decimals;
+    return n.toLocaleString(locale, {
+      minimumFractionDigits: Math.min(decimals, 2),
+      maximumFractionDigits: digits,
+      signDisplay: showSign ? "exceptZero" : "auto",
+    });
+  }
+  return (
+    <div
+      ref={card}
+      className={open ? s.card : undefined}
+      data-watchlist={open ? list.id : undefined}
+    >
+      {open ? (
+        <div className={s.cardTitle}>
+          {handle}
+          <button className={s.open} onClick={open}>
+            <span>{list.name}</span>
+            <ChevronRight size={14} />
+          </button>
+          <button
+            disabled={busy || rows.length >= 50}
+            aria-label={t("Thêm mã") + " · " + list.name}
+            title={t("Thêm mã")}
+            onClick={add}
+          >
+            <Plus size={16} />
+          </button>
+        </div>
+      ) : (
+        <div className={s.row}>
+          <div className={s.counts}>
+            <span className={s.up}>
+              <ArrowUp size={15} />
+              {changes.filter((c) => c > 0).length} {t("Tăng")}
+            </span>
+            <span className={s.down}>
+              <ArrowDown size={15} />
+              {changes.filter((c) => c < 0).length} {t("Giảm")}
+            </span>
+            <span>
+              {changes.filter((c) => c === 0).length} {t("Đứng giá")}
+            </span>
+          </div>
+          <button
+            className="primary"
+            onClick={add}
+            disabled={busy || rows.length >= 50}
+          >
+            <Plus size={16} />
+            {t("Thêm mã")}
+          </button>
+        </div>
+      )}
+      {rows.some((r) => r.stale) && (
+        <p className={s.warning} role="status">
+          {t("Một số giá chưa cập nhật được. Trang sẽ tự thử lại.")}
+        </p>
+      )}
+      {!rows.length ? (
+        <p className={s.empty}>{t("Thêm mã để theo dõi biến động.")}</p>
+      ) : (
+        <>
+          <div className={s.table}>
+            <table aria-label={list.name}>
+              <thead>
+                <tr>
+                  {columns.map(([key, label]) => (
+                    <th
+                      key={key}
+                      scope="col"
+                      aria-sort={
+                        sort?.key === key
+                          ? sort.asc
+                            ? "ascending"
+                            : "descending"
+                          : undefined
+                      }
+                    >
+                      <button
+                        onClick={() =>
+                          setSort(
+                            sort?.key !== key
+                              ? { key, asc: key === "name" }
+                              : sort.asc === (key === "name")
+                                ? { key, asc: !sort.asc }
+                                : undefined,
+                          )
+                        }
+                      >
+                        {label}
+                        {sort?.key === key &&
+                          (sort.asc ? (
+                            <ArrowUp size={13} />
+                          ) : (
+                            <ArrowDown size={13} />
+                          ))}
+                      </button>
+                    </th>
+                  ))}
+                  {!open && <th aria-label={t("Bỏ theo dõi")} />}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => {
+                  const tone =
+                    r.change == null || r.change === 0
+                      ? ""
+                      : r.change > 0
+                        ? s.up
+                        : s.down;
+                  const removeLabel = t("Bỏ theo dõi") + " · " + r.name;
+                  return (
+                    <tr
+                      key={r.symbol}
+                      title={[r.name, r.currency, r.time && date.format(r.time)]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    >
+                      <th scope="row">
+                        <strong>{open ? r.symbol : r.name}</strong>
+                        {!open && (
+                          <small>
+                            {[r.symbol, r.currency].filter(Boolean).join(" · ")}
+                          </small>
+                        )}
+                        {open && r.stale && (
+                          <small>
+                            {r.price == null ? t("Chưa có giá") : t("Giá cũ")}
+                          </small>
+                        )}
+                      </th>
+                      <td className={open ? tone : undefined}>
+                        <b>{number(r.price, r.decimals)}</b>
+                      </td>
+                      <td className={tone}>
+                        {r.percent == null ? (
+                          "—"
+                        ) : (
+                          <span className={s.pill}>
+                            {signed.format(r.percent)}%
+                          </span>
+                        )}
+                      </td>
+                      {!open && (
+                        <>
+                          <td className={tone}>
+                            {number(r.change, r.decimals, true)}
+                          </td>
+                          <td>{number(r.open, r.decimals)}</td>
+                          <td>{number(r.high, r.decimals)}</td>
+                          <td>{number(r.low, r.decimals)}</td>
+                        </>
+                      )}
+                      <td>{r.volume ? compact.format(r.volume) : "—"}</td>
+                      {remove && (
+                        <>
+                          <td className={s.date}>
+                            {r.time ? (
+                              <time dateTime={new Date(r.time).toISOString()}>
+                                {date.format(r.time)}
+                              </time>
+                            ) : (
+                              "—"
+                            )}
+                            {r.stale && (
+                              <small>
+                                {r.price == null
+                                  ? t("Chưa có giá")
+                                  : t("Giá cũ")}
+                              </small>
+                            )}
+                          </td>
+                          <td>
+                            <button
+                              disabled={busy}
+                              className={s.icon}
+                              title={removeLabel}
+                              aria-label={removeLabel}
+                              onClick={() => {
+                                if (confirm(t("Xóa “") + r.name + "”?"))
+                                  remove(r.symbol);
+                              }}
+                            >
+                              <X size={15} />
+                            </button>
+                          </td>
+                        </>
+                      )}
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {!open && (
+            <div className={s.source}>
+              <span>
+                Yahoo Finance · {t("Giá có thể trễ. Thời gian theo thiết bị.")}
+              </span>
+              <span role="status">
+                {snapshot ? t("Kiểm tra mỗi 30 giây") : t("Đang lấy giá…")}
+              </span>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

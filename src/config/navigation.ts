@@ -1,5 +1,6 @@
 import {
   Wallet,
+  ChartNoAxesCombined,
   NotebookPen,
   ListChecks,
   Settings,
@@ -36,8 +37,14 @@ export const expenses = {
 };
 export const settings = { title: "Cài đặt", href: "/settings", icon: Settings };
 export const youtube = { title: "YouTube", href: "/youtube", icon: Youtube };
+export const markets = {
+  title: "Thị trường",
+  href: "/markets",
+  icon: ChartNoAxesCombined,
+};
 export const menuItems: MenuItem[] = [
   assets,
+  markets,
   expenses,
   todos,
   clock,
