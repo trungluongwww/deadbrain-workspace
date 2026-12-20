@@ -103,8 +103,22 @@ export async function yahoo(path: string) {
   return response.json();
 }
 
-type Entry = Prices[string] & { expires: number };
+type Entry = Prices[string] & { started: number; expires: number };
 const minute = 60_000;
+function activeInterval(entries: Iterable<Entry | undefined>) {
+  let active = 0;
+  for (const entry of entries) {
+    if (entry?.quote?.status === "open" && !entry.stale) active++;
+  }
+  if (active <= 5) return 5_000;
+  if (active <= 10) return 10_000;
+  if (active <= 20) return 15_000;
+  return 30_000;
+}
+function dueAt(entry: Entry, interval: number) {
+  if (entry.stale || entry.quote?.status !== "open") return entry.expires;
+  return Math.min(entry.expires, entry.started + interval);
+}
 function refreshAt(
   { quote, session }: ReturnType<typeof readQuote>,
   started: number,
@@ -115,7 +129,6 @@ function refreshAt(
   // Allow delayed closing prices to settle before slowing down.
   const justClosed = end != null && now >= end && now < end + 15 * minute;
   let interval = minute;
-  if (quote.status === "open") interval = 15_000;
   if (quote.status === "closed" && !justClosed) interval = 10 * minute;
   let expires = started + interval;
   if (start != null && start > now) expires = Math.min(expires, start);
@@ -152,21 +165,23 @@ async function update(
     );
     const result = readQuote(data.chart.result[0]);
     return {
+      started,
       quote: result.quote,
       stale: false,
       expires: refreshAt(result, started, Date.now()),
     };
   } catch {
     return {
+      started,
       quote: last?.quote,
       stale: true,
       expires: Math.max(backoff, Date.now() + minute),
     };
   }
 }
-function getPrice(symbol: string, started: number) {
+function getPrice(symbol: string, started: number, interval: number) {
   const last = cache.get(symbol);
-  if (last && last.expires > Date.now()) return last;
+  if (last && dueAt(last, interval) > started) return last;
   const existing = pending.get(symbol);
   if (existing) return existing;
   const request = limitedUpdate(symbol, started, last).then((entry) => {
@@ -179,19 +194,27 @@ function getPrice(symbol: string, started: number) {
   return request;
 }
 export async function getPrices(symbols: string[]) {
-  // Align cache expiry for symbols fetched together so one timer covers the list.
+  // Use one clock for every visible list, even when responses arrive in batches.
   const started = Date.now();
   let next = started + 10 * minute;
   const prices: Prices = {};
-  const queue = symbols.values();
+  const unique = [...new Set(symbols)];
+  const interval = activeInterval(unique.map((symbol) => cache.get(symbol)));
+  const entries: Entry[] = [];
+  const queue = unique.values();
   async function worker() {
     for (const symbol of queue) {
-      const { quote, stale, expires } = await getPrice(symbol, started);
-      next = Math.min(next, expires);
+      const entry = await getPrice(symbol, started, interval);
+      entries.push(entry);
+      const { quote, stale } = entry;
       prices[symbol] = { quote, stale };
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
+  // Recount after fetching because symbols may have opened or closed.
+  const nextInterval = activeInterval(entries);
+  for (const entry of entries)
+    next = Math.min(next, dueAt(entry, nextInterval));
   return {
     prices,
     refreshAfterMs: Math.max(1000, Math.max(next, backoff) - Date.now()),

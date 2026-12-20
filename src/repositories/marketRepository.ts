@@ -8,8 +8,10 @@ async function read<T>(query: string, signal: AbortSignal): Promise<T> {
 export const loadLists = (signal: AbortSignal) => read<Watchlists>("", signal);
 export const searchMarkets = (q: string, signal: AbortSignal) =>
   read<SearchResult[]>("?q=" + encodeURIComponent(q), signal);
-export async function loadPrices(id: string, signal: AbortSignal) {
-  const response = await fetch(api + "?list=" + encodeURIComponent(id), {
+export async function loadPrices(ids: string[], signal: AbortSignal) {
+  const params = new URLSearchParams();
+  for (const id of ids) params.append("list", id);
+  const response = await fetch(api + "?" + params, {
     signal,
   });
   if (!response.ok) throw Error();

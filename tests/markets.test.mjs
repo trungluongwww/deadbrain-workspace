@@ -116,9 +116,9 @@ test("Cached prices refresh at session boundaries", async (t) => {
   };
   assert.deepEqual(await status(), ["closed", 10000]);
   now = 100000;
-  assert.deepEqual(await status(), ["open", 15000]);
-  now = 115000;
   assert.deepEqual(await status(), ["open", 5000]);
+  now = 118000;
+  assert.deepEqual(await status(), ["open", 2000]);
   now = 120000;
   assert.deepEqual(await status(), ["closed", 60000]);
 });
@@ -142,7 +142,7 @@ test("Mixed watchlists fetch only due symbols and share the closed-session cache
     });
   });
   const mixed = ["ACTIVE", "INACTIVE", "UNCERTAIN"];
-  assert.equal((await getPrices(mixed)).refreshAfterMs, 15000);
+  assert.equal((await getPrices(mixed)).refreshAfterMs, 5000);
   assert.equal((await getPrices(["INACTIVE"])).refreshAfterMs, 600000);
   assert.equal((await getPrices(["UNCERTAIN"])).refreshAfterMs, 60000);
   calls.length = 0;
@@ -156,6 +156,43 @@ test("Mixed watchlists fetch only due symbols and share the closed-session cache
   now += 540000;
   await getPrices(["INACTIVE"]);
   assert.equal(calls.at(-1), "INACTIVE");
+});
+test("Polling adapts to distinct open symbols when visible lists change", async (t) => {
+  let now = 2_000_000;
+  t.mock.method(Date, "now", () => now);
+  const mock = t.mock.method(globalThis, "fetch", async (url) => {
+    const marketState = url.includes("OFFLINE") ? "CLOSED" : "REGULAR";
+    return Response.json({
+      chart: {
+        result: [{ ...example, meta: { ...example.meta, marketState } }],
+      },
+    });
+  });
+  const symbols = Array.from({ length: 51 }, (_, i) => "TICKER" + i);
+  for (const [count, delay] of [
+    [1, 5000],
+    [5, 5000],
+    [6, 10000],
+    [10, 10000],
+    [11, 15000],
+    [20, 15000],
+    [21, 30000],
+    [50, 30000],
+    [51, 30000],
+  ]) {
+    const result = await getPrices([
+      ...symbols.slice(0, count),
+      "TICKER0",
+      "OFFLINE",
+    ]);
+    assert.equal(result.refreshAfterMs, delay);
+  }
+  assert.equal(mock.mock.callCount(), 52);
+  now += 5000;
+  assert.equal((await getPrices(symbols)).refreshAfterMs, 25000);
+  assert.equal(mock.mock.callCount(), 52);
+  assert.equal((await getPrices(symbols.slice(0, 5))).refreshAfterMs, 5000);
+  assert.equal(mock.mock.callCount(), 57);
 });
 test("All six Yahoo asset classes support their native ticker format and precision", () => {
   const items = Object.entries({

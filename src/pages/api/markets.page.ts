@@ -61,10 +61,11 @@ export default async function handler(
       ? JSON.parse(String(row.boards))
       : initialLists;
     if (req.query.list !== undefined) {
-      const list = lists.find((l) => l.id === req.query.list);
-      if (!list) return res.status(404).end();
+      const ids = new Set([req.query.list].flat());
+      const visible = lists.filter((l) => ids.has(l.id));
+      if (!visible.length) return res.status(404).end();
       const { prices, refreshAfterMs } = await getPrices(
-        list.items.map((i) => i.symbol),
+        visible.flatMap((list) => list.items.map((i) => i.symbol)),
       );
       res.setHeader("X-Refresh-After-Ms", refreshAfterMs);
       return res.json(prices);
