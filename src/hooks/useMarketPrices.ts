@@ -27,8 +27,10 @@ export function useMarketPrices(
       if (document.hidden || !visible) return;
       request = new AbortController();
       const { signal } = request;
+      let delay = 60_000;
       try {
-        const prices = await loadPrices(id, signal);
+        const { prices, refreshAfterMs } = await loadPrices(id, signal);
+        delay = refreshAfterMs;
         if (!signal.aborted) setSnapshot({ id, prices, failed: false });
       } catch {
         if (!signal.aborted)
@@ -38,7 +40,7 @@ export function useMarketPrices(
             failed: true,
           }));
       } finally {
-        if (!signal.aborted) timer = window.setTimeout(refresh, 30000);
+        if (!signal.aborted) timer = window.setTimeout(refresh, delay);
       }
     }
     document.addEventListener("visibilitychange", refresh);

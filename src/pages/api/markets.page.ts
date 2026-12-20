@@ -63,7 +63,11 @@ export default async function handler(
     if (req.query.list !== undefined) {
       const list = lists.find((l) => l.id === req.query.list);
       if (!list) return res.status(404).end();
-      return res.json(await getPrices(list.items.map((i) => i.symbol)));
+      const { prices, refreshAfterMs } = await getPrices(
+        list.items.map((i) => i.symbol),
+      );
+      res.setHeader("X-Refresh-After-Ms", refreshAfterMs);
+      return res.json(prices);
     }
     return res.json({ revision: row?.revision ?? 0, lists });
   }

@@ -38,6 +38,7 @@ test("Watchlists store only symbols and names, unique within each list", () => {
 });
 test("Daily change uses previous close and leaves missing fields empty", () => {
   assert.deepEqual(readQuote(example).quote, {
+    status: "unknown",
     decimals: undefined,
     currency: undefined,
     price: 990,
@@ -61,6 +62,100 @@ test("Daily change uses previous close and leaves missing fields empty", () => {
       meta: { ...example.meta, instrumentType: "OPTION" },
     }),
   );
+});
+test("Trading hours use inclusive open, exclusive close and handle missing sessions", (t) => {
+  let now = 99;
+  t.mock.method(Date, "now", () => now * 1000);
+  const status = (extra = {}) =>
+    readQuote({
+      ...example,
+      meta: {
+        ...example.meta,
+        currentTradingPeriod: { regular: { start: 100, end: 200 } },
+        ...extra,
+      },
+    }).quote.status;
+  assert.equal(status(), "closed");
+  now = 100;
+  assert.equal(status(), "open");
+  assert.equal(status({ marketState: "POST" }), "closed");
+  assert.equal(status({ currentTradingPeriod: null }), "unknown");
+  now = 200;
+  assert.equal(status(), "closed");
+  assert.equal(status({ instrumentType: "CRYPTOCURRENCY" }), "open");
+  now = 10000;
+  assert.equal(
+    status({
+      instrumentType: "FUTURE",
+      currentTradingPeriod: { regular: { start: 9000, end: 20000 } },
+    }),
+    "unknown",
+  );
+});
+test("Cached prices refresh at session boundaries", async (t) => {
+  let now = 90000;
+  t.mock.method(Date, "now", () => now);
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({
+      chart: {
+        result: [
+          {
+            ...example,
+            meta: {
+              ...example.meta,
+              currentTradingPeriod: { regular: { start: 100, end: 120 } },
+            },
+          },
+        ],
+      },
+    }),
+  );
+  const status = async () => {
+    const { prices, refreshAfterMs } = await getPrices(["BOUNDARY"]);
+    return [prices.BOUNDARY.quote.status, refreshAfterMs];
+  };
+  assert.deepEqual(await status(), ["closed", 10000]);
+  now = 100000;
+  assert.deepEqual(await status(), ["open", 15000]);
+  now = 115000;
+  assert.deepEqual(await status(), ["open", 5000]);
+  now = 120000;
+  assert.deepEqual(await status(), ["closed", 60000]);
+});
+test("Mixed watchlists fetch only due symbols and share the closed-session cache", async (t) => {
+  let now = 1_800_000;
+  t.mock.method(Date, "now", () => now);
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const symbol = new URL(url).pathname.split("/").at(-1);
+    calls.push(symbol);
+    const marketState =
+      symbol === "ACTIVE"
+        ? "REGULAR"
+        : symbol === "INACTIVE"
+          ? "CLOSED"
+          : undefined;
+    return Response.json({
+      chart: {
+        result: [{ ...example, meta: { ...example.meta, marketState } }],
+      },
+    });
+  });
+  const mixed = ["ACTIVE", "INACTIVE", "UNCERTAIN"];
+  assert.equal((await getPrices(mixed)).refreshAfterMs, 15000);
+  assert.equal((await getPrices(["INACTIVE"])).refreshAfterMs, 600000);
+  assert.equal((await getPrices(["UNCERTAIN"])).refreshAfterMs, 60000);
+  calls.length = 0;
+  now += 15000;
+  await getPrices(mixed);
+  assert.deepEqual(calls, ["ACTIVE"]);
+  now += 45000;
+  await getPrices(mixed);
+  assert.deepEqual(calls, ["ACTIVE", "ACTIVE", "UNCERTAIN"]);
+  assert.equal((await getPrices(["INACTIVE"])).refreshAfterMs, 540000);
+  now += 540000;
+  await getPrices(["INACTIVE"]);
+  assert.equal(calls.at(-1), "INACTIVE");
 });
 test("All six Yahoo asset classes support their native ticker format and precision", () => {
   const items = Object.entries({
@@ -132,13 +227,13 @@ test("Overlapping requests share quotes and preserve stale values on failure", a
     getPrices(["OK", "FAIL"]),
     getPrices(["OK"]),
   ]);
-  assert.equal(first.OK.stale, false);
-  assert.equal(first.FAIL.stale, true);
+  assert.equal(first.prices.OK.stale, false);
+  assert.equal(first.prices.FAIL.stale, true);
   await getPrices(["OK", "FAIL"]);
   assert.equal(mock.mock.callCount(), 2);
-  now += 31000;
+  now += 60000;
   const last = await getPrices(["OK", "FAIL"]);
-  assert.equal(last.OK.stale, true);
-  assert.equal(last.OK.quote.price, 990);
-  assert.equal(mock.mock.callCount(), 3);
+  assert.equal(last.prices.OK.stale, true);
+  assert.equal(last.prices.OK.quote.price, 990);
+  assert.equal(mock.mock.callCount(), 4);
 });

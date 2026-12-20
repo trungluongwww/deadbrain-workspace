@@ -150,6 +150,18 @@
   font-size: 14px;
   font-weight: 650;
 }
+.status {
+  width: 1%;
+}
+.status svg {
+  vertical-align: middle;
+}
+.status [data-status="open"] {
+  color: #00c853;
+}
+.status [data-status="closed"] {
+  color: #f52235;
+}
 .up {
   color: #10734c;
   --tint: #e1f5e9;

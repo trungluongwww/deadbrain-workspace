@@ -63,6 +63,7 @@ export const initialLists: Watchlist[] = [
 ];
 
 export type Quote = {
+  status: "open" | "closed" | "unknown";
   currency?: string;
   decimals?: number;
   price: number;

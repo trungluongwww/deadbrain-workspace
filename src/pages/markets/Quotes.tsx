@@ -1,6 +1,13 @@
 import { useConfirm } from "@/components/ConfirmModal";
 import { useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, Plus, X, ChevronRight } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  Plus,
+  X,
+  ChevronRight,
+  Clock3,
+} from "lucide-react";
 import { useLanguage } from "@/i18n";
 import { useMarketPrices } from "@/hooks/useMarketPrices";
 import type { Quote, Watchlist } from "@/utils/markets";
@@ -28,12 +35,13 @@ export default function Quotes({
   const card = useRef<HTMLDivElement>(null);
   const snapshot = useMarketPrices(list, open ? card : undefined);
   const [sort, setSort] = useState<{ key: Column; asc: boolean }>();
-  const columns: [Column, string][] = open
+  const columns: [Column | "remove", string][] = open
     ? [
         ["symbol", t("Mã")],
         ["price", t("Giá")],
         ["percent", "%"],
         ["volume", t("KL")],
+        ["status", t("Trạng thái")],
       ]
     : [
         ["name", t("Tài sản")],
@@ -45,13 +53,19 @@ export default function Quotes({
         ["low", t("Thấp")],
         ["volume", t("Khối lượng")],
         ["time", t("Thời gian")],
+        ["remove", t("Bỏ theo dõi")],
+        ["status", t("Trạng thái")],
       ];
   const rows = list.items.map((item) => {
     const entry = snapshot?.prices[item.symbol];
+    const stale = snapshot?.failed || entry?.stale;
     return {
       ...item,
       ...entry?.quote,
-      stale: snapshot?.failed || entry?.stale,
+      stale,
+      status: stale
+        ? ("unknown" as const)
+        : (entry?.quote?.status ?? "unknown"),
     };
   });
   if (sort)
@@ -161,44 +175,61 @@ export default function Quotes({
             <table aria-label={list.name}>
               <thead>
                 <tr>
-                  {columns.map(([key, label]) => (
-                    <th
-                      key={key}
-                      scope="col"
-                      aria-sort={
-                        sort?.key === key
-                          ? sort.asc
-                            ? "ascending"
-                            : "descending"
-                          : undefined
-                      }
-                    >
-                      <button
-                        onClick={() =>
-                          setSort(
-                            sort?.key !== key
-                              ? { key, asc: key === "name" }
-                              : sort.asc === (key === "name")
-                                ? { key, asc: !sort.asc }
-                                : undefined,
-                          )
+                  {columns.map(([key, label]) =>
+                    key === "remove" ? (
+                      <th key={key} aria-label={label} />
+                    ) : (
+                      <th
+                        key={key}
+                        scope="col"
+                        aria-sort={
+                          sort?.key === key
+                            ? sort.asc
+                              ? "ascending"
+                              : "descending"
+                            : undefined
                         }
                       >
-                        {label}
-                        {sort?.key === key &&
-                          (sort.asc ? (
-                            <ArrowUp size={13} />
-                          ) : (
-                            <ArrowDown size={13} />
-                          ))}
-                      </button>
-                    </th>
-                  ))}
-                  {!open && <th aria-label={t("Bỏ theo dõi")} />}
+                        <button
+                          aria-label={key === "status" ? label : undefined}
+                          title={
+                            key === "status"
+                              ? t(
+                                  "Trạng thái ước tính theo phiên giao dịch chính",
+                                )
+                              : undefined
+                          }
+                          onClick={() =>
+                            setSort(
+                              sort?.key !== key
+                                ? { key, asc: key === "name" }
+                                : sort.asc === (key === "name")
+                                  ? { key, asc: !sort.asc }
+                                  : undefined,
+                            )
+                          }
+                        >
+                          {key === "status" ? <Clock3 size={15} /> : label}
+                          {sort?.key === key &&
+                            (sort.asc ? (
+                              <ArrowUp size={13} />
+                            ) : (
+                              <ArrowDown size={13} />
+                            ))}
+                        </button>
+                      </th>
+                    ),
+                  )}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => {
+                  const statusLabel =
+                    r.status === "open"
+                      ? t("Đang mở")
+                      : r.status === "closed"
+                        ? t("Đã đóng")
+                        : t("Chưa rõ");
                   const tone =
                     r.change == null || r.change === 0
                       ? ""
@@ -288,6 +319,20 @@ export default function Quotes({
                           </td>
                         </>
                       )}
+                      <td
+                        className={s.status}
+                        title={statusLabel}
+                        aria-label={statusLabel}
+                      >
+                        {r.status !== "unknown" && (
+                          <Clock3
+                            size={15}
+                            strokeWidth={2.5}
+                            data-status={r.status}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </td>
                     </tr>
                   );
                 })}
@@ -300,7 +345,9 @@ export default function Quotes({
                 Yahoo Finance · {t("Giá có thể trễ. Thời gian theo thiết bị.")}
               </span>
               <span role="status">
-                {snapshot ? t("Kiểm tra mỗi 30 giây") : t("Đang lấy giá…")}
+                {snapshot
+                  ? t("Tự cập nhật theo phiên giao dịch")
+                  : t("Đang lấy giá…")}
               </span>
             </div>
           )}

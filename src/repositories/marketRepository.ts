@@ -8,8 +8,17 @@ async function read<T>(query: string, signal: AbortSignal): Promise<T> {
 export const loadLists = (signal: AbortSignal) => read<Watchlists>("", signal);
 export const searchMarkets = (q: string, signal: AbortSignal) =>
   read<SearchResult[]>("?q=" + encodeURIComponent(q), signal);
-export const loadPrices = (id: string, signal: AbortSignal) =>
-  read<Prices>("?list=" + encodeURIComponent(id), signal);
+export async function loadPrices(id: string, signal: AbortSignal) {
+  const response = await fetch(api + "?list=" + encodeURIComponent(id), {
+    signal,
+  });
+  if (!response.ok) throw Error();
+  const delay = Number(response.headers.get("X-Refresh-After-Ms"));
+  return {
+    prices: (await response.json()) as Prices,
+    refreshAfterMs: Number.isFinite(delay) && delay >= 1000 ? delay : 30_000,
+  };
+}
 export async function saveLists(data: Watchlists) {
   const response = await fetch(api, {
     method: "PUT",

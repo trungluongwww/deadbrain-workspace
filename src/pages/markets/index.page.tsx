@@ -142,7 +142,7 @@ export default function Markets() {
               <span>
                 Yahoo Finance · {t("Giá có thể trễ. Thời gian theo thiết bị.")}
               </span>
-              <span>{t("Kiểm tra mỗi 30 giây")}</span>
+              <span>{t("Tự cập nhật theo phiên giao dịch")}</span>
             </div>
           </>
         ) : (

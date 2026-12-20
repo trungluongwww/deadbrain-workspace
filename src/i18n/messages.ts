@@ -1,5 +1,11 @@
 export const english = {
   "Thị trường": "Markets",
+  "Trạng thái": "Status",
+  "Đang mở": "Open",
+  "Đã đóng": "Closed",
+  "Chưa rõ": "Unknown",
+  "Trạng thái ước tính theo phiên giao dịch chính":
+    "Estimated regular session status",
   "Tạo danh mục": "New watchlist",
   "Tên danh mục": "Watchlist name",
   "Sửa danh mục": "Edit watchlist",
@@ -40,7 +46,7 @@ export const english = {
   "Chưa có giá": "Unavailable",
   "Một số giá chưa cập nhật được. Trang sẽ tự thử lại.":
     "Some quotes could not be updated. Retrying automatically.",
-  "Kiểm tra mỗi 30 giây": "Checks every 30 seconds",
+  "Tự cập nhật theo phiên giao dịch": "Auto-refresh by trading session",
   "Giá có thể trễ. Thời gian theo thiết bị.":
     "Quotes may be delayed. Times are local.",
   "Thêm mã để theo dõi biến động.": "Add symbols to track price movements.",

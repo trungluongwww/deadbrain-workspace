@@ -14,6 +14,7 @@ const resultSchema = z.object({
   meta: z
     .object({
       instrumentType: assetType.or(z.literal("ALTSYMBOL")),
+      marketState: z.string().nullish(),
       isCMEFuture: z.boolean().optional(),
       currency: z.string().optional(),
       priceHint: z.number().int().min(0).max(12).optional(),
@@ -25,7 +26,8 @@ const resultSchema = z.object({
       regularMarketVolume: z.number().nullish(),
       currentTradingPeriod: z
         .object({ regular: z.object({ start: z.number(), end: z.number() }) })
-        .optional(),
+        .nullish()
+        .catch(undefined),
     })
     .refine(
       (meta) =>
@@ -37,6 +39,29 @@ const resultSchema = z.object({
     ),
   }),
 });
+type Meta = z.infer<typeof resultSchema>["meta"];
+
+function marketStatus(meta: Meta, now: number): Quote["status"] {
+  if (meta.marketState === "REGULAR") return "open";
+  if (
+    ["CLOSED", "PRE", "PREPRE", "POST", "POSTPOST"].includes(
+      meta.marketState ?? "",
+    )
+  )
+    return "closed";
+  if (meta.instrumentType === "CRYPTOCURRENCY") return "open";
+  const session = meta.currentTradingPeriod?.regular;
+  if (!session || session.start >= session.end) return "unknown";
+  if (now < session.start || now >= session.end) return "closed";
+  // Yahoo may return a full-day window for futures even on non-trading days.
+  if (
+    meta.regularMarketTime < session.start &&
+    now - meta.regularMarketTime > 3600
+  )
+    return "unknown";
+  return "open";
+}
+
 export function readQuote(result: unknown) {
   const { meta, indicators } = resultSchema.parse(result);
   const day = indicators.quote[0];
@@ -44,6 +69,7 @@ export function readQuote(result: unknown) {
   const previous = meta.chartPreviousClose;
   const change = previous == null ? null : price - previous;
   const quote: Quote = {
+    status: marketStatus(meta, Date.now() / 1000),
     currency: meta.currency,
     decimals: meta.priceHint,
     price,
@@ -78,23 +104,45 @@ export async function yahoo(path: string) {
 }
 
 type Entry = Prices[string] & { expires: number };
+const minute = 60_000;
+function refreshAt(
+  { quote, session }: ReturnType<typeof readQuote>,
+  started: number,
+  now: number,
+) {
+  const start = session && session.start * 1000;
+  const end = session && session.end * 1000;
+  // Allow delayed closing prices to settle before slowing down.
+  const justClosed = end != null && now >= end && now < end + 15 * minute;
+  let interval = minute;
+  if (quote.status === "open") interval = 15_000;
+  if (quote.status === "closed" && !justClosed) interval = 10 * minute;
+  let expires = started + interval;
+  if (start != null && start > now) expires = Math.min(expires, start);
+  if (end != null && end > now) expires = Math.min(expires, end);
+  return expires;
+}
 const cache = new Map<string, Entry>();
 const pending = new Map<string, Promise<Entry>>();
 // Share the four provider request slots across all visible watchlists.
 let available = 4;
 const waiting: Array<() => void> = [];
-async function limitedUpdate(symbol: string, last?: Entry) {
+async function limitedUpdate(symbol: string, started: number, last?: Entry) {
   if (available > 0) available--;
   else await new Promise<void>((resolve) => waiting.push(resolve));
   try {
-    return await update(symbol, last);
+    return await update(symbol, started, last);
   } finally {
     const resume = waiting.shift();
     if (resume) resume();
     else available++;
   }
 }
-async function update(symbol: string, last?: Entry): Promise<Entry> {
+async function update(
+  symbol: string,
+  started: number,
+  last?: Entry,
+): Promise<Entry> {
   try {
     // chartPreviousClose refers to the start of the requested range.
     const data = await yahoo(
@@ -102,22 +150,26 @@ async function update(symbol: string, last?: Entry): Promise<Entry> {
         encodeURIComponent(symbol) +
         "?interval=1d&range=1d",
     );
-    const { quote, session } = readQuote(data.chart.result[0]);
-    const now = Date.now();
-    const closed =
-      session &&
-      (now < session.start * 1000 || now > session.end * 1000 + 900000);
-    return { quote, stale: false, expires: now + (closed ? 300000 : 30000) };
+    const result = readQuote(data.chart.result[0]);
+    return {
+      quote: result.quote,
+      stale: false,
+      expires: refreshAt(result, started, Date.now()),
+    };
   } catch {
-    return { quote: last?.quote, stale: true, expires: Date.now() + 60000 };
+    return {
+      quote: last?.quote,
+      stale: true,
+      expires: Math.max(backoff, Date.now() + minute),
+    };
   }
 }
-function getPrice(symbol: string) {
+function getPrice(symbol: string, started: number) {
   const last = cache.get(symbol);
   if (last && last.expires > Date.now()) return last;
   const existing = pending.get(symbol);
   if (existing) return existing;
-  const request = limitedUpdate(symbol, last).then((entry) => {
+  const request = limitedUpdate(symbol, started, last).then((entry) => {
     if (cache.size >= 500) cache.delete(cache.keys().next().value!);
     cache.set(symbol, entry);
     pending.delete(symbol);
@@ -127,14 +179,21 @@ function getPrice(symbol: string) {
   return request;
 }
 export async function getPrices(symbols: string[]) {
+  // Align cache expiry for symbols fetched together so one timer covers the list.
+  const started = Date.now();
+  let next = started + 10 * minute;
   const prices: Prices = {};
   const queue = symbols.values();
   async function worker() {
     for (const symbol of queue) {
-      const { quote, stale } = await getPrice(symbol);
+      const { quote, stale, expires } = await getPrice(symbol, started);
+      next = Math.min(next, expires);
       prices[symbol] = { quote, stale };
     }
   }
   await Promise.all(Array.from({ length: 4 }, worker));
-  return prices;
+  return {
+    prices,
+    refreshAfterMs: Math.max(1000, Math.max(next, backoff) - Date.now()),
+  };
 }
