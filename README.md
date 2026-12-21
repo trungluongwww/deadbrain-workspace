@@ -1,8 +1,8 @@
 # Deadbrain
 
-I got sick of opening six different apps just to keep my life from falling apart.So I shoved all my personal tools into one place and made ChatGPT the whole damn shop. 
+I got sick of opening different apps just to keep my life from falling apart. So I used ChatGPT to cram all my personal tools into one damn app.
 
-Now I only need one tab!.
+Now I only need one tab!
 
 ## What it does
 
