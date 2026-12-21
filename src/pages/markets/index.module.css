@@ -70,6 +70,7 @@
   background: #d8eee0;
 }
 .counts {
+  flex-wrap: wrap;
   font-size: 13px;
   color: #666f69;
   gap: 16px;
@@ -84,7 +85,10 @@
   border-radius: 14px;
   border: 1px solid var(--line);
   margin-top: 16px;
-  overflow-x: auto;
+  overflow-wrap: anywhere;
+}
+.table {
+  container-type: inline-size;
 }
 .empty {
   text-align: center;
@@ -96,7 +100,8 @@
   border-spacing: 0;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  border-radius: inherit;
+  overflow: clip;
 }
 .table td,
 .table th {
@@ -113,12 +118,11 @@
 .table th button {
   margin-left: auto;
   gap: 3px;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: normal;
   min-height: 22px;
 }
 .table th:first-child {
-  position: sticky;
-  left: 0;
   text-align: left;
   padding-left: 16px;
   box-shadow: 1px 0 var(--line);
@@ -134,11 +138,71 @@
 .table tbody tr:hover :is(td, th) {
   background: #f8fbf8;
 }
+.instrument {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.marketIcon {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: #526b5d;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1;
+}
+.marketIcon:not(:has(img)) {
+  background: #edf3ef;
+}
+.marketIcon svg {
+  width: 72%;
+  height: 72%;
+}
+.marketIcon img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.marketIcon img[src*="/flags/"],
+.marketIcon img[src*="flagcdn.com"] {
+  border-radius: 50%;
+  object-fit: cover;
+  outline: 1px solid #152c221a;
+  outline-offset: -1px;
+}
+.marketIcon img:not(:only-child) {
+  width: 72%;
+  height: 72%;
+  top: 0;
+  left: 0;
+}
+.marketIcon img:nth-child(2) {
+  top: auto;
+  left: auto;
+  bottom: 0;
+  right: 0;
+  box-shadow: 0 0 0 1px white;
+}
+.card .instrument {
+  gap: 5px;
+}
+.card .marketIcon {
+  width: 17px;
+  height: 17px;
+  font-size: 8px;
+}
+.instrument > div {
+  min-width: 0;
+}
 .table strong {
   display: block;
   max-width: 180px;
-  overflow: hidden;
-  text-overflow: ellipsis;
   font-weight: 600;
 }
 .table small {
@@ -240,8 +304,9 @@
   margin-top: 3px;
   overflow-wrap: anywhere;
 }
-.options label span {
+.options label > span:last-child {
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 .views,
 .cardTitle {
@@ -345,29 +410,30 @@
 }
 .card .table th,
 .card .table td {
-  padding: 6px 7px;
+  padding: 6px clamp(2px, 1cqi, 7px);
   box-shadow: none;
   font-size: 12px;
 }
 .card .table th:first-child {
-  padding-left: 10px;
+  padding-left: 8px;
 }
 .card .table td:last-child,
 .card .table th:last-child {
-  padding-right: 10px;
+  padding-right: 8px;
 }
 .card .table b {
   font-size: 12px;
 }
 .card .table strong {
-  max-width: 110px;
+  max-width: 24cqi;
+  overflow-wrap: break-word;
 }
 .card .table small {
   color: #994711;
 }
 .card .pill {
   min-width: 0;
-  padding: 2px 5px;
+  padding: 2px 4px;
 }
 .dialog footer {
   justify-content: flex-end;
@@ -412,9 +478,6 @@
   .table th:first-child {
     padding: 9px 6px;
   }
-  .table strong {
-    max-width: 112px;
-  }
   .table table,
   .table b {
     font-size: 12px;
@@ -424,5 +487,131 @@
   }
   .source {
     gap: 6px;
+  }
+}
+@container (max-width: 385px) {
+  .card .table :is(th, td, b) {
+    font-size: 11px;
+    letter-spacing: -0.15px;
+  }
+  .card .instrument {
+    gap: 3px;
+  }
+}
+@container (max-width: 315px) {
+  .card .table :is(table, thead, tbody) {
+    display: block;
+  }
+  .card .table thead tr {
+    display: flex;
+    justify-content: space-between;
+    background: #f2f5f2;
+  }
+  .card .table tbody tr {
+    display: grid;
+    grid-template-columns: 1.3fr 0.9fr 1.3fr;
+    align-items: center;
+    padding: 6px 8px;
+    gap: 4px;
+    border-top: 1px solid var(--line);
+  }
+  .card .table tbody :is(td, th) {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .card .table tbody th {
+    grid-column: span 2;
+  }
+  .card .table tbody .status {
+    grid-area: 1 / 3;
+    width: auto;
+  }
+  .card .table td[data-label]::before {
+    content: attr(data-label);
+    color: #66736a;
+    margin-right: 3px;
+    font-size: 10px;
+  }
+  .card .table td:nth-child(2) {
+    text-align: left;
+  }
+  .card .table td:nth-child(3) {
+    text-align: center;
+  }
+  .card .table td:nth-child(3)::before {
+    content: none;
+  }
+  .card .table strong {
+    overflow-wrap: anywhere;
+    max-width: none;
+  }
+}
+/* Keep sorting available above the labelled values when a row no longer fits. */
+@container (max-width: 1050px) {
+  .table[data-view="detail"] :is(table, thead, tbody) {
+    display: block;
+  }
+  .table[data-view="detail"] thead tr {
+    display: flex;
+    flex-wrap: wrap;
+    padding: 6px;
+    background: #f2f5f2;
+  }
+  .table[data-view="detail"] thead th {
+    padding: 3px 7px;
+    box-shadow: none;
+  }
+  .table[data-view="detail"] thead th:empty {
+    display: none;
+  }
+  .table[data-view="detail"] tbody tr {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    position: relative;
+    border-top: 1px solid var(--line);
+    padding: 10px 12px 14px;
+    gap: 10px;
+  }
+  .table[data-view="detail"] tbody :is(th, td) {
+    border: none;
+    padding: 0;
+    text-align: left;
+    box-shadow: none;
+    background: transparent;
+  }
+  .table[data-view="detail"] tbody th {
+    grid-column: 1 / -1;
+    padding-right: 62px;
+  }
+  .table[data-view="detail"] strong {
+    max-width: none;
+  }
+  .table[data-view="detail"] td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: #66736a;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .table[data-view="detail"] .pill {
+    min-width: 0;
+    padding: 1px 5px;
+  }
+  .table[data-view="detail"] :is(.remove, .status) {
+    position: absolute;
+    width: auto;
+    right: 6px;
+    top: 10px;
+  }
+  .table[data-view="detail"] .status {
+    right: 46px;
+    top: 16px;
+  }
+}
+@container (max-width: 560px) {
+  .table[data-view="detail"] tbody tr {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

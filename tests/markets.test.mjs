@@ -1,7 +1,31 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { initialLists, watchlists } from "../src/utils/markets.ts";
+import { existsSync } from "node:fs";
+import {
+  indices,
+  initialLists,
+  marketImages,
+  watchlists,
+} from "../src/utils/markets.ts";
 import { readQuote, getPrices } from "../src/server/markets.ts";
+
+test("Built-in indices use bundled flags and currency pairs preserve order", () => {
+  for (const { symbol, country } of indices) {
+    const path = `/flags/${country}.png`;
+    assert.deepEqual(marketImages(symbol), [path]);
+    assert.ok(existsSync(new URL("../public" + path, import.meta.url)));
+  }
+  assert.deepEqual(marketImages("EURUSD=X"), [
+    "/flags/eu.png",
+    "/flags/us.png",
+  ]);
+  assert.deepEqual(marketImages("JPY=X"), ["/flags/us.png", "/flags/jp.png"]);
+  assert.deepEqual(marketImages("GC=F"), []);
+  assert.deepEqual(marketImages("^UNKNOWN"), []);
+  assert.match(marketImages("BTC-USD")[0], /\/BTCUSD\.png$/);
+  assert.match(marketImages("FPT.VN")[0], /\/image\/FPT$/);
+  assert.match(marketImages("NVDA")[0], /\/NVDA\.png$/);
+});
 
 const example = {
   meta: {

@@ -10,6 +10,7 @@ import {
   type SearchResult,
 } from "@/utils/markets";
 import { searchMarkets } from "@/repositories/marketRepository";
+import MarketIcon from "./MarketIcon";
 import s from "./index.module.css";
 
 export type Mode = "new" | "edit" | "add";
@@ -172,6 +173,7 @@ export default function Editor({
                         )
                       }
                     />
+                    <MarketIcon symbol={item.symbol} />
                     <span>
                       <b>{item.symbol}</b> · {translate(types[item.type])}
                       <small>{item.name}</small>

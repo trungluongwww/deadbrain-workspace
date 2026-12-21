@@ -11,6 +11,7 @@ import {
 import { useLanguage } from "@/i18n";
 import { useMarketPrices } from "@/hooks/useMarketPrices";
 import type { Quote, Watchlist } from "@/utils/markets";
+import MarketIcon from "./MarketIcon";
 import s from "./index.module.css";
 type Column = "name" | "symbol" | keyof Omit<Quote, "currency" | "decimals">;
 
@@ -56,6 +57,7 @@ export default function Quotes({
         ["remove", t("Bỏ theo dõi")],
         ["status", t("Trạng thái")],
       ];
+  const labels = Object.fromEntries(columns);
   const rows = list.items.map((item) => {
     const entry = snapshot?.prices[item.symbol];
     const stale = snapshot?.failed || entry?.stale;
@@ -171,7 +173,7 @@ export default function Quotes({
         <p className={s.empty}>{t("Thêm mã để theo dõi biến động.")}</p>
       ) : (
         <>
-          <div className={s.table}>
+          <div className={s.table} data-view={open ? "card" : "detail"}>
             <table aria-label={list.name}>
               <thead>
                 <tr>
@@ -245,22 +247,34 @@ export default function Quotes({
                         .join(" · ")}
                     >
                       <th scope="row">
-                        <strong>{open ? r.symbol : r.name}</strong>
-                        {!open && (
-                          <small>
-                            {[r.symbol, r.currency].filter(Boolean).join(" · ")}
-                          </small>
-                        )}
-                        {open && r.stale && (
-                          <small>
-                            {r.price == null ? t("Chưa có giá") : t("Giá cũ")}
-                          </small>
-                        )}
+                        <div className={s.instrument}>
+                          <MarketIcon symbol={r.symbol} />
+                          <div>
+                            <strong>{open ? r.symbol : r.name}</strong>
+                            {!open && (
+                              <small>
+                                {[r.symbol, r.currency]
+                                  .filter(Boolean)
+                                  .join(" · ")}
+                              </small>
+                            )}
+                            {open && r.stale && (
+                              <small>
+                                {r.price == null
+                                  ? t("Chưa có giá")
+                                  : t("Giá cũ")}
+                              </small>
+                            )}
+                          </div>
+                        </div>
                       </th>
-                      <td className={open ? tone : undefined}>
+                      <td
+                        data-label={labels.price}
+                        className={open ? tone : undefined}
+                      >
                         <b>{number(r.price, r.decimals)}</b>
                       </td>
-                      <td className={tone}>
+                      <td data-label={labels.percent} className={tone}>
                         {r.percent == null ? (
                           "—"
                         ) : (
@@ -271,18 +285,26 @@ export default function Quotes({
                       </td>
                       {!open && (
                         <>
-                          <td className={tone}>
+                          <td data-label={labels.change} className={tone}>
                             {number(r.change, r.decimals, true)}
                           </td>
-                          <td>{number(r.open, r.decimals)}</td>
-                          <td>{number(r.high, r.decimals)}</td>
-                          <td>{number(r.low, r.decimals)}</td>
+                          <td data-label={labels.open}>
+                            {number(r.open, r.decimals)}
+                          </td>
+                          <td data-label={labels.high}>
+                            {number(r.high, r.decimals)}
+                          </td>
+                          <td data-label={labels.low}>
+                            {number(r.low, r.decimals)}
+                          </td>
                         </>
                       )}
-                      <td>{r.volume ? compact.format(r.volume) : "—"}</td>
+                      <td data-label={labels.volume}>
+                        {r.volume ? compact.format(r.volume) : "—"}
+                      </td>
                       {remove && (
                         <>
-                          <td className={s.date}>
+                          <td data-label={labels.time} className={s.date}>
                             {r.time ? (
                               <time dateTime={new Date(r.time).toISOString()}>
                                 {date.format(r.time)}
@@ -298,7 +320,7 @@ export default function Quotes({
                               </small>
                             )}
                           </td>
-                          <td>
+                          <td className={s.remove}>
                             <button
                               disabled={busy}
                               className={s.icon}

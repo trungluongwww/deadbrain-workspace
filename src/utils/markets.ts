@@ -34,25 +34,58 @@ export type Watchlists = z.infer<typeof watchlists>;
 export type Watchlist = Watchlists["lists"][number];
 
 export const indices = [
-  ["^VNINDEX.VN", "VN-Index", "VNI"],
-  ["^STI", "STI Index", "STI"],
-  ["^KS11", "KOSPI", "KS11"],
-  ["^HSI", "Hang Seng", "HK50"],
-  ["^N225", "Nikkei 225", "JP225"],
-  ["^IBEX", "IBEX 35", "ES35"],
-  ["^FCHI", "CAC 40", "FCHI"],
-  ["^FTSE", "FTSE 100", "UK100"],
-  ["^GDAXIP", "DAX Price", "GDAXIP"],
-  ["SX7P.Z", "STOXX 600 Banks PR", "SX7P"],
-  ["^DJI", "Dow Jones", "DJI"],
-  ["^GSPC", "S&P 500", "US500"],
-  ["^IXIC", "Nasdaq Composite", "IXIC"],
-  ["^NDX", "Nasdaq 100", "NDX"],
-  ["^BKX", "KBW Bank", "BKX"],
-  ["^RUT", "Russell 2000", "RUT"],
-  ["^VIX", "CBOE Volatility", "VIX"],
-  ["^GDAXI", "DAX", "GDAXI"],
-].map(([symbol, name, alias]) => ({ symbol, name, alias }));
+  ["^VNINDEX.VN", "VN-Index", "VNI", "vn"],
+  ["^STI", "STI Index", "STI", "sg"],
+  ["^KS11", "KOSPI", "KS11", "kr"],
+  ["^HSI", "Hang Seng", "HK50", "hk"],
+  ["^N225", "Nikkei 225", "JP225", "jp"],
+  ["^IBEX", "IBEX 35", "ES35", "es"],
+  ["^FCHI", "CAC 40", "FCHI", "fr"],
+  ["^FTSE", "FTSE 100", "UK100", "gb"],
+  ["^GDAXIP", "DAX Price", "GDAXIP", "de"],
+  ["SX7P.Z", "STOXX 600 Banks PR", "SX7P", "eu"],
+  ["^DJI", "Dow Jones", "DJI", "us"],
+  ["^GSPC", "S&P 500", "US500", "us"],
+  ["^IXIC", "Nasdaq Composite", "IXIC", "us"],
+  ["^NDX", "Nasdaq 100", "NDX", "us"],
+  ["^BKX", "KBW Bank", "BKX", "us"],
+  ["^RUT", "Russell 2000", "RUT", "us"],
+  ["^VIX", "CBOE Volatility", "VIX", "us"],
+  ["^GDAXI", "DAX", "GDAXI", "de"],
+].map(([symbol, name, alias, country]) => ({ symbol, name, alias, country }));
+
+// The bundled flags come from flagcdn.com/w80. Reuse them for currency pairs.
+const indexCountries = new Map(indices.map((i) => [i.symbol, i.country]));
+const localFlags = new Set(indexCountries.values());
+function flag(code: string) {
+  return localFlags.has(code)
+    ? `/flags/${code}.png`
+    : `https://flagcdn.com/w80/${code}.png`;
+}
+
+export function marketImages(symbol: string) {
+  const country = indexCountries.get(symbol);
+  if (country) return [flag(country)];
+  if (symbol.startsWith("^") || symbol.endsWith("=F")) return [];
+  if (symbol.endsWith("=X")) {
+    // Yahoo also uses three-letter quotes like JPY=X for USD/JPY.
+    const pair = /^(?:([A-Z]{3}))?([A-Z]{3})=X$/.exec(symbol);
+    if (!pair) return [];
+    const currencies = [pair[1] ?? "USD", pair[2]];
+    if (currencies.some((c) => c.startsWith("X"))) return [];
+    return currencies.map((c) =>
+      flag(c === "CNH" ? "cn" : c.slice(0, 2).toLowerCase()),
+    );
+  }
+  if (symbol.endsWith(".VN"))
+    return [
+      `https://finance.vietstock.vn/image/${encodeURIComponent(symbol.slice(0, -3))}`,
+    ];
+  const ticker = symbol.replace(/-(USD|EUR|GBP|JPY|CAD|AUD|BTC|ETH)$/, "USD");
+  return [
+    `https://images.financialmodelingprep.com/symbol/${encodeURIComponent(ticker)}.png`,
+  ];
+}
 
 export const initialLists: Watchlist[] = [
   {
