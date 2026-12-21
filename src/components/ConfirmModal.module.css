@@ -1,0 +1,50 @@
+.modal {
+  width: min(410px, 92vw);
+  border: none;
+  border-radius: 16px;
+  padding: 24px;
+  color: inherit;
+  background: var(--surface);
+  box-shadow: 0 16px 60px #14291f29;
+}
+.modal::backdrop {
+  background: var(--overlay);
+}
+.modal h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 19px;
+  margin: 0;
+}
+.modal svg {
+  color: var(--danger);
+}
+.modal p {
+  color: var(--secondary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 45dvh;
+  overflow: auto;
+  margin: 14px 0 22px;
+}
+.modal footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.modal button {
+  padding: 10px 16px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  font-weight: 550;
+}
+.modal button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.modal .accept {
+  color: white;
+  background: #b5333e;
+  border-color: transparent;
+}

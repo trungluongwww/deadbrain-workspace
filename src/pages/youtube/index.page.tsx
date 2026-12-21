@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ConfirmModal";
 import { useLanguage } from "@/i18n";
 import { useEffect, useState, useRef } from "react";
 import {
@@ -21,6 +22,7 @@ import s from "./index.module.css";
 
 export default function YoutubePage() {
   const { t, translate } = useLanguage();
+  const ask = useConfirm();
   const [data, setData] = useState<Library>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -202,9 +204,9 @@ export default function YoutubePage() {
               </button>
               <button
                 disabled={busy}
-                onClick={() => {
+                onClick={async () => {
                   if (
-                    confirm(
+                    await ask(
                       t("Xóa album “") +
                         album.name +
                         t("”? Các video vẫn được giữ trong thư viện."),
@@ -263,9 +265,9 @@ export default function YoutubePage() {
                   disabled={busy}
                   title={t("Xóa video")}
                   aria-label={t("Xóa") + " " + v.title}
-                  onClick={() => {
+                  onClick={async () => {
                     if (
-                      confirm(
+                      await ask(
                         t("Xóa “") +
                           v.title +
                           t("” khỏi thư viện và mọi album?"),

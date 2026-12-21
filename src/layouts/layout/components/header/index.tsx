@@ -1,5 +1,5 @@
 import { useLanguage } from "@/i18n";
-import { ChevronDown, PanelLeft } from "lucide-react";
+import { ChevronDown, Moon, PanelLeft, Sun } from "lucide-react";
 import type { ReactNode } from "react";
 import Breadcrumb, { type BreadcrumbItem } from "../breadcrumb";
 import CalculatorPopup from "../calculator";
@@ -9,6 +9,17 @@ type Props = {
   onToggle: () => void;
   children?: ReactNode;
 };
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = next;
+  try {
+    localStorage.setItem("deadbrain.theme", next);
+  } catch {
+    // The theme still applies when storage is unavailable.
+  }
+}
+
 export default function Header({ breadcrumbItems, onToggle, children }: Props) {
   const { t, language, setLanguage } = useLanguage();
   return (
@@ -34,6 +45,16 @@ export default function Header({ breadcrumbItems, onToggle, children }: Props) {
         </select>
         <ChevronDown size={14} aria-hidden="true" />
       </div>
+      <button
+        type="button"
+        className={styles.theme}
+        onClick={toggleTheme}
+        aria-label={t("Chuyển chế độ sáng/tối")}
+        title={t("Chuyển chế độ sáng/tối")}
+      >
+        <Moon size={19} className={styles.moon} />
+        <Sun size={19} className={styles.sun} />
+      </button>
       <CalculatorPopup />
     </nav>
   );

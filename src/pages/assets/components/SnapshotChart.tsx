@@ -122,7 +122,7 @@ export default function SnapshotChart({
                   <CartesianGrid
                     vertical={false}
                     strokeDasharray="4 4"
-                    stroke="#e4eae7"
+                    stroke="var(--line)"
                   />
                   <XAxis
                     dataKey="date"
@@ -171,10 +171,10 @@ export default function SnapshotChart({
                   <Area
                     dataKey={percentOnly ? "percent" : "market"}
                     name={percentOnly ? t("Lãi/lỗ") : t("Số dư")}
-                    stroke="#267753"
+                    stroke="var(--accent)"
                     strokeWidth={2}
                     dot={percentOnly || visible.length === 1}
-                    fill="#d9f1e4"
+                    fill="var(--selected)"
                     isAnimationActive={false}
                   />
                   {!percentOnly && (

@@ -4,6 +4,24 @@ import { useEffect, useRef, useState } from "react";
 import { evaluateExpression } from "./math";
 import styles from "./index.module.css";
 
+function copyWithEvent(value: string) {
+  let written = false;
+  function onCopy(event: ClipboardEvent) {
+    if (!event.clipboardData) return;
+    event.clipboardData.setData("text/plain", value);
+    event.preventDefault();
+    written = true;
+  }
+  document.addEventListener("copy", onCopy, { once: true });
+  try {
+    return document.execCommand("copy") && written;
+  } catch {
+    return false;
+  } finally {
+    document.removeEventListener("copy", onCopy);
+  }
+}
+
 function CopyResult({ value }: { value: string }) {
   const { t, translate } = useLanguage();
   const [feedback, setFeedback] = useState("");
@@ -14,12 +32,16 @@ function CopyResult({ value }: { value: string }) {
   }, [feedback]);
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(value);
-      setFeedback("Đã sao chép");
-    } catch {
-      setFeedback("Sao chép thất bại");
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(value);
+        setFeedback("Đã sao chép");
+        return;
+      } catch {
+        // Some browsers expose the API but reject writes.
+      }
     }
+    setFeedback(copyWithEvent(value) ? "Đã sao chép" : "Sao chép thất bại");
   }
 
   return (

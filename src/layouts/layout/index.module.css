@@ -1,6 +1,32 @@
 .content {
   min-width: 0;
 }
+.reminders {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  max-height: 40dvh;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 4%;
+  background: var(--warning-bg);
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.reminders svg {
+  margin-top: 5px;
+  color: var(--warning);
+}
+.reminders div {
+  max-width: 72ch;
+}
 .shell {
   display: grid;
   grid-template-columns: 238px minmax(0, 1fr);
@@ -9,7 +35,7 @@
   position: sticky;
   top: 0;
   height: 100dvh;
-  background: #f3f5f1;
+  background: var(--subtle);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -44,13 +70,13 @@
 .nav,
 .local {
   padding: 12px;
-  color: #555e57;
+  color: var(--secondary);
   border-radius: 9px;
   font-weight: 500;
 }
 .search {
-  background: white;
-  border: 1px solid #e1e4df;
+  background: var(--surface);
+  border: 1px solid var(--line);
   padding: 10px 11px;
   color: var(--muted);
   font-size: 13px;
@@ -72,7 +98,7 @@
   min-width: 22px;
   padding: 3px 7px;
   border-radius: 12px;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: white;
   font-size: 12px;
   font-weight: 600;
@@ -80,11 +106,11 @@
 }
 .nav:hover,
 .result:hover {
-  background: #edf2ed;
+  background: var(--hover);
 }
 .active {
-  background: #dfede3;
-  color: #205f44;
+  background: var(--selected);
+  color: var(--accent);
   font-weight: 620;
 }
 .workspace {
@@ -107,11 +133,25 @@
   font-weight: 650;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--surface);
 }
+.theme {
+  padding: 7px;
+  border-radius: 8px;
+  color: var(--accent);
+}
+.sun,
+:global([data-theme="dark"]) .moon {
+  display: none;
+}
+:global([data-theme="dark"]) .sun {
+  display: block;
+}
+.theme:hover,
 .language select:hover {
-  background: #edf5ef;
+  background: var(--hover);
 }
+.theme:focus-visible,
 .language select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -125,7 +165,7 @@
 }
 .local {
   margin-top: auto;
-  border-top: 1px solid #dfe4de;
+  border-top: 1px solid var(--line);
   border-radius: 0;
   padding: 16px 10px 2px;
   font-size: 12px;
@@ -142,7 +182,7 @@
 .bar {
   height: 64px;
   padding: 0 3%;
-  background: white;
+  background: var(--surface);
   border-bottom: 1px solid var(--line);
   color: var(--muted);
   font-size: 13px;
@@ -154,7 +194,7 @@
 }
 .bar b {
   font-weight: 500;
-  color: #343c35;
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -168,7 +208,7 @@
 .shade {
   position: fixed;
   inset: 0;
-  background: #14291f52;
+  background: var(--overlay);
   z-index: 5;
   place-items: center;
 }
@@ -180,13 +220,14 @@
     display: none;
     position: fixed;
     width: 240px;
+    z-index: 4;
   }
   .toggle .sidebar {
     display: flex;
   }
   .shade {
     display: block;
-    z-index: 2;
+    z-index: 3;
   }
   .saved {
     font-size: 10px;

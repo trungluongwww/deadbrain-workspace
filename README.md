@@ -14,6 +14,10 @@ Now I only need one tab!.
 
 ![Income and spending by wallet and category](docs/screenshots/wallet-transactions.png)
 
+### Markets
+
+![Markets](docs/screenshots/watchlists.png)
+
 ### Blame the coffee
 
 ![Monthly expenses and the yearly damage](docs/screenshots/expenses.png)

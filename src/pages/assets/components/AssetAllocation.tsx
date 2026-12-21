@@ -93,7 +93,7 @@ export default function AssetAllocation({
                       background:
                         balance > 0
                           ? colors[Math.min(i, colors.length - 1)]
-                          : "#dde2df",
+                          : "var(--line)",
                     }}
                   />
                   <span>
@@ -228,7 +228,7 @@ function AllocationPie({
               startAngle={90 - start}
               endAngle={90 - end}
               fill={slice.color}
-              stroke="white"
+              stroke="var(--surface)"
               strokeWidth={Math.min(2, Math.abs(end - start))}
             />
             {direction !== 0 && (

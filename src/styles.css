@@ -2,14 +2,38 @@
   box-sizing: border-box;
 }
 :root {
-  --line: #e6e8e4;
-  --accent: #24694e;
-  --muted: #767e78;
+  color-scheme: light;
+  --accent-fill: #24694e;
+  --page: light-dark(#fafbf9, #0c0d0d);
+  --surface: light-dark(#fff, #202122);
+  --text: light-dark(#202923, #f1f3f2);
+  --secondary: light-dark(#555e57, #c4cbc7);
+  --muted: light-dark(#767e78, #aab3ae);
+  --line: light-dark(#e6e8e4, #393d3b);
+  --outline: light-dark(#c8cfca, #606b64);
+  --subtle: light-dark(#f3f5f1, #191b1b);
+  --hover: light-dark(#edf2ed, #2c3130);
+  --track: light-dark(#eeeef0, #343836);
+  --selected: light-dark(#dfede3, #244337);
+  --accent: light-dark(#24694e, #86dbb2);
+  --positive: light-dark(#178259, #65dba0);
+  --danger: light-dark(#b94937, #ff9186);
+  --warning: light-dark(#994711, #ffca78);
+  --warning-bg: light-dark(#fff3dc, #493619);
+  --danger-bg: light-dark(#fff0e8, #462925);
+  --overlay: light-dark(#14291f52, #00000099);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+dialog {
+  background: var(--surface);
+  color: var(--text);
 }
 body {
   margin: 0;
-  background: #fafbf9;
-  color: #202923;
+  background: var(--page);
+  color: var(--text);
   font:
     14px "Inter Variable",
     sans-serif;
@@ -45,6 +69,9 @@ button:disabled {
 svg {
   flex-shrink: 0;
 }
+.recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+}
 .heading,
 h1,
 .date,
@@ -61,7 +88,7 @@ footer {
 }
 .record:hover,
 .choices button:hover {
-  background: #edf2ed;
+  background: var(--hover);
 }
 .muted,
 .date,
@@ -93,7 +120,7 @@ h1 {
   gap: 8px;
 }
 .primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: white !important;
   border-radius: 9px;
   padding: 12px 17px;
@@ -109,7 +136,7 @@ h1 {
 article {
   border: 1px solid var(--line);
   border-radius: 17px;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 2px 5px #17392205;
   padding: 21px 23px;
   position: relative;
@@ -133,7 +160,7 @@ h2 {
 header button,
 .drag,
 h1 button {
-  color: #808780;
+  color: var(--muted);
   padding: 3px;
 }
 .drag {
@@ -151,27 +178,27 @@ h1 button {
   width: 33px;
   height: 33px;
   border-radius: 10px;
-  background: #e2f3e9;
-  color: #267754;
+  background: var(--selected);
+  color: var(--accent);
   flex-shrink: 0;
 }
 .transfer .tile {
-  background: #e7efff;
-  color: #456dc1;
+  background: light-dark(#e7efff, #243651);
+  color: light-dark(#456dc1, #9abfff);
 }
 .list .tile {
-  background: #efeaff;
-  color: #7854bf;
+  background: light-dark(#efeaff, #3a2d52);
+  color: light-dark(#7854bf, #c7abff);
 }
 .note {
-  background: #fff8dd;
-  border-color: #f0e7c7;
+  background: light-dark(#fff8dd, #302c21);
+  border-color: light-dark(#f0e7c7, #504832);
   display: flex;
   flex-direction: column;
 }
 .note .tile {
-  background: #ffedaf;
-  color: #99691e;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 textarea {
   width: 100%;
@@ -184,10 +211,10 @@ textarea {
   outline: none;
   position: relative;
   font-size: 15px;
-  color: #4a432f;
+  color: light-dark(#4a432f, #f5ead0);
 }
 textarea:focus {
-  background: #fff8dddb;
+  background: light-dark(#fff8dddb, #302c21ed);
 }
 .hills,
 .hills:after,
@@ -202,7 +229,7 @@ textarea:focus {
   height: 122px;
   background: radial-gradient(
     circle at 78% 43%,
-    #f6ca70 0 23px,
+    light-dark(#f6ca70, #896532) 0 23px,
     transparent 24px
   );
 }
@@ -211,7 +238,7 @@ textarea:focus {
   content: "";
   width: 120%;
   height: 100%;
-  background: #ece6b7;
+  background: light-dark(#ece6b7, #454231);
   clip-path: polygon(
     0 90%,
     26% 72%,
@@ -226,7 +253,7 @@ textarea:focus {
   );
 }
 .hills:after {
-  background: linear-gradient(160deg, #e4e6b5 50%, #a5bb8a);
+  background: linear-gradient(160deg, light-dark(#e4e6b5, #394235) 50%, light-dark(#a5bb8a, #283b31));
   clip-path: polygon(
     0 92%,
     28% 82%,
@@ -246,7 +273,7 @@ textarea:focus {
 }
 select,
 input {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 9px;
@@ -254,11 +281,11 @@ input {
 }
 select {
   font-size: 12px;
-  color: #535a56;
+  color: var(--secondary);
 }
 .change,
 .green {
-  color: #178259;
+  color: var(--positive);
 }
 .change {
   font-size: 13px;
@@ -267,7 +294,7 @@ select {
 }
 .negative,
 .error {
-  color: #b94937;
+  color: var(--danger);
 }
 small {
   font-size: 12px;
@@ -287,7 +314,7 @@ small {
   width: 100%;
   padding: 12px 0;
   gap: 12px;
-  border-bottom: 1px solid #eff0ed;
+  border-bottom: 1px solid var(--line);
 }
 .record span {
   border-radius: 50%;
@@ -295,8 +322,8 @@ small {
   height: 31px;
 }
 .record .out {
-  background: #fff0e7;
-  color: #be6033;
+  background: var(--danger-bg);
+  color: var(--warning);
 }
 .record strong {
   margin-left: auto;
@@ -312,7 +339,7 @@ small {
 }
 .progress div {
   height: 6px;
-  background: #eeeef0;
+  background: var(--track);
   border-radius: 6px;
   flex: 1;
 }
@@ -329,7 +356,7 @@ small {
 .task button:first-child {
   width: 18px;
   height: 18px;
-  border: 1.5px solid #c8cfca;
+  border: 1.5px solid var(--outline);
   border-radius: 5px;
   flex: none;
   justify-content: center;
@@ -341,7 +368,7 @@ small {
 }
 .task [aria-checked="true"] + button {
   text-decoration: line-through;
-  color: #929994;
+  color: var(--muted);
 }
 .quick input {
   border: none;
@@ -353,13 +380,13 @@ small {
   justify-content: center;
   padding: 65px 0;
   color: var(--muted);
-  border: 1px dashed #ced7d0;
+  border: 1px dashed var(--outline);
   border-radius: 12px;
 }
 .veil {
   position: fixed;
   inset: 0;
-  background: #14291f52;
+  background: var(--overlay);
   z-index: 5;
   place-items: center;
 }
@@ -372,7 +399,7 @@ small {
   overflow: auto;
   padding: 25px;
   border-radius: 16px;
-  background: white;
+  background: var(--surface);
 }
 .modal input {
   width: 100%;

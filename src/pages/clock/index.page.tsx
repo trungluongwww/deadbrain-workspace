@@ -48,26 +48,26 @@ function LocalTime({ now }: { now: number }) {
   return (
     <div className={styles.local}>
       <svg viewBox="0 0 120 120" aria-hidden="true" className={styles.face}>
-        <circle cx="60" cy="60" r="58" fill="white" stroke="#d8e8de" />
+        <circle cx="60" cy="60" r="58" fill="var(--surface)" stroke="var(--line)" />
         {Array.from({ length: 60 }, (_, i) => (
           <path
             key={i}
             transform={"rotate(" + i * 6 + " 60 60)"}
             d={i % 5 ? "M60 8v3" : "M60 8v7"}
-            stroke={i % 5 ? "#c5d4ca" : "#59816c"}
+            stroke={i % 5 ? "var(--outline)" : "var(--accent)"}
             strokeWidth={i % 5 ? 1 : 2}
           />
         ))}
         <g strokeLinecap="round">
           <path
             d="M60 60V33"
-            stroke="#203c31"
+            stroke="var(--text)"
             strokeWidth="5"
             transform={"rotate(" + hours * 30 + " 60 60)"}
           />
           <path
             d="M60 60V20"
-            stroke="#24694e"
+            stroke="var(--accent)"
             strokeWidth="3"
             transform={"rotate(" + minutes * 6 + " 60 60)"}
           />

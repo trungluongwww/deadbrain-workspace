@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ConfirmModal";
 import { useLanguage } from "@/i18n";
 import { Pencil } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -37,6 +38,7 @@ export function EditActions({
   remove: () => void;
 }) {
   const { t } = useLanguage();
+  const ask = useConfirm();
   return (
     <footer>
       <button type="button" onClick={cancel}>
@@ -45,8 +47,8 @@ export function EditActions({
       <button
         type="button"
         className="negative"
-        onClick={() => {
-          if (confirm(t("Xóa bản ghi này?"))) remove();
+        onClick={async () => {
+          if (await ask(t("Xóa bản ghi này?"))) remove();
         }}
       >
         {t("Xóa dòng")}

@@ -32,7 +32,7 @@
 .card,
 .empty,
 .player {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 12px;
 }
@@ -51,8 +51,8 @@
   opacity: 0.75;
 }
 .filters button[aria-pressed="true"] {
-  background: #e1f2e7;
-  border-color: #bedfcb;
+  background: var(--selected);
+  border-color: var(--outline);
   color: var(--accent);
   font-weight: 600;
 }
@@ -71,7 +71,7 @@
   background: none;
   padding: 11px 0;
   outline: none;
-  color: #202923;
+  color: var(--text);
 }
 .search:focus-within {
   outline: 2px solid var(--accent);
@@ -124,7 +124,7 @@
 }
 .open:hover svg,
 .open[aria-pressed="true"] svg {
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .card .row {
   padding: 10px 10px 10px 14px;
@@ -168,7 +168,7 @@
   z-index: 2;
   border-radius: 12px;
   overflow: hidden;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 5px 30px #13291d40;
 }
 .mini[data-left="true"] {
@@ -238,7 +238,7 @@
   color: inherit;
 }
 .dialog::backdrop {
-  background: #17291e66;
+  background: var(--overlay);
 }
 .dialog form,
 .dialog label,
@@ -275,7 +275,7 @@
   justify-content: center;
 }
 .error {
-  color: #ad392f;
+  color: var(--danger);
 }
 @media (max-width: 640px) {
   .intro {

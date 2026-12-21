@@ -27,15 +27,15 @@
 }
 .secondary,
 .alarm input {
-  border: 1px solid #dce3dc;
-  background: white;
+  border: 1px solid var(--line);
+  background: var(--surface);
   color: var(--accent);
   border-radius: 9px;
   padding: 10px 14px;
   font-weight: 560;
 }
 .secondary:hover:not(:disabled) {
-  background: #f0f6f1;
+  background: var(--hover);
   filter: none;
 }
 .hero,
@@ -46,9 +46,9 @@
 }
 .hero {
   align-items: center;
-  background: linear-gradient(109deg, #e4f2e9, #f6faf6 57%, #fff);
+  background: linear-gradient(109deg, var(--selected), light-dark(#f6faf6, #202b27) 57%, var(--surface));
   padding: 32px 3%;
-  border-color: #d9e7dc;
+  border-color: var(--line);
   margin-bottom: 20px;
 }
 .local {
@@ -74,7 +74,7 @@
 .display {
   font-size: clamp(34px, 4vw, 54px);
   letter-spacing: -0.045em;
-  color: #193d2d;
+  color: var(--text);
   font-weight: 580;
   line-height: 1.25;
   margin: 5px 0;
@@ -86,10 +86,10 @@
 .laps th {
   font-size: 13px;
   line-height: 1.55;
-  color: #5e7066;
+  color: var(--muted);
 }
 .alarm {
-  border-left: 1px solid #d9e7dc;
+  border-left: 1px solid var(--line);
   padding-left: 8%;
 }
 .row {
@@ -102,11 +102,11 @@
   padding: 8px 12px;
   height: 43px;
   font-size: 16px;
-  color: #253d32;
+  color: var(--text);
 }
 .alarm input:disabled {
   opacity: 1;
-  background: #edf5ef;
+  background: var(--hover);
 }
 .panel {
   padding: 24px;
@@ -114,8 +114,8 @@
   container-type: inline-size;
 }
 .sand {
-  background: #fff1d7;
-  color: #a26b1d;
+  background: var(--warning-bg);
+  color: var(--warning);
 }
 .display,
 .fields {
@@ -131,7 +131,7 @@
 }
 .display small {
   font-size: 0.65em;
-  color: #60816e;
+  color: var(--muted);
   letter-spacing: -0.025em;
 }
 .actions,
@@ -162,10 +162,10 @@
   max-width: 85px;
   padding: 6px 0;
   margin-bottom: 5px;
-  background: #f6f9f6;
-  border: 1px solid #e0e8e1;
+  background: var(--subtle);
+  border: 1px solid var(--line);
   border-radius: 10px;
-  color: #193d2d;
+  color: var(--text);
   font-weight: 560;
   font-size: min(10cqw, 34px);
   line-height: 1.25;
@@ -174,23 +174,23 @@
 }
 .fields input:focus {
   outline: 2px solid var(--accent);
-  background: white;
+  background: var(--surface);
 }
 .presets {
   gap: 6px;
   margin-top: 21px;
 }
 .presets button {
-  background: #f3f5f1;
-  color: #526259;
+  background: var(--subtle);
+  color: var(--secondary);
   min-height: 31px;
   border-radius: 8px;
   font-size: 12px;
   padding: 6px 10px;
 }
 .presets button[aria-pressed="true"] {
-  background: #dfede3;
-  color: #205f44;
+  background: var(--selected);
+  color: var(--accent);
   font-weight: 610;
 }
 .panel progress {
@@ -219,7 +219,7 @@
 .laps th {
   position: sticky;
   top: 0;
-  background: white;
+  background: var(--surface);
   font-weight: 500;
   font-size: 12px;
 }
@@ -237,11 +237,11 @@
   border: 1px solid var(--line);
   border-radius: 18px;
   padding: 32px;
-  color: #193d2d;
+  color: var(--text);
   box-shadow: 0 15px 45px #0c311e20;
 }
 .ringing::backdrop {
-  background: #102a1e55;
+  background: var(--overlay);
 }
 .ringing h2 {
   font-size: 22px;
@@ -263,7 +263,7 @@
   }
   .alarm {
     border: 0;
-    border-top: 1px solid #d9e7dc;
+    border-top: 1px solid var(--line);
     padding: 20px 0 0;
   }
 }

@@ -1,3 +1,4 @@
+import { useConfirm } from "@/components/ConfirmModal";
 import { useLanguage } from "@/i18n";
 import { useEffect, useRef, useState } from "react";
 import { saveNote, removeNote } from "@/repositories/noteRepository";
@@ -5,6 +6,7 @@ import { newNote, type Note } from "@/utils/notes";
 
 export function useNotes(initial: Note[]) {
   const { t } = useLanguage();
+  const ask = useConfirm();
   const [notes, setNotes] = useState(initial);
   const [active, setActive] = useState(initial[0].id);
   const [error, setError] = useState("");
@@ -87,7 +89,7 @@ export function useNotes(initial: Note[]) {
     select(note.id);
   }
   async function discard() {
-    if (!confirm(t("Xóa ghi chú này cùng toàn bộ nét vẽ?"))) return;
+    if (!(await ask(t("Xóa ghi chú này cùng toàn bộ nét vẽ?")))) return;
     setDeleting(true);
     try {
       if (!(await flush())) return;

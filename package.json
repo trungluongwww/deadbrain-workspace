@@ -2,7 +2,7 @@
   "name": "deadbrain-workspace",
   "private": true,
   "scripts": {
-    "dev": "next dev --webpack -H 127.0.0.1 -p 3008",
+    "dev": "next dev --webpack -H 127.0.0.1 -p 3000",
     "build": "next build --webpack",
     "start": "next start -H 127.0.0.1 -p 3008",
     "check": "tsc --noEmit"
@@ -13,6 +13,7 @@
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
+    "lightweight-charts": "^5.4.0",
     "lucide-react": "^0.561.0",
     "next": "^16.0.0",
     "react": "^19.2.0",

@@ -98,7 +98,7 @@ export default function Chart({
               <CartesianGrid
                 vertical={false}
                 strokeDasharray="4 4"
-                stroke="#e6ebe8"
+                stroke="var(--line)"
               />
               <XAxis
                 dataKey="date"
@@ -122,6 +122,10 @@ export default function Chart({
                 tickMargin={9}
               />
               <Tooltip
+                contentStyle={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--line)",
+                }}
                 formatter={(v) => [
                   amount(Number(v), unit, locale),
                   t("Giá trị"),
@@ -131,7 +135,7 @@ export default function Chart({
                 type="monotone"
                 dataKey="value"
                 isAnimationActive={false}
-                stroke="#218961"
+                stroke="var(--positive)"
                 strokeWidth={2.6}
                 fill={"url(#fill" + last.id + ")"}
                 dot={(p) => (
@@ -140,9 +144,9 @@ export default function Chart({
                     cx={p.cx}
                     cy={p.cy}
                     r={p.index === data.length - 1 ? 5 : 0}
-                    stroke="white"
+                    stroke="var(--surface)"
                     strokeWidth={2}
-                    fill="#218961"
+                    fill="var(--positive)"
                   />
                 )}
               />
