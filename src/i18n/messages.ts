@@ -235,6 +235,11 @@ export const english = {
   "Năm trước": "Previous year",
   "Năm sau": "Next year",
   "Tổng năm": "Yearly total",
+  "Trung bình tháng": "Monthly average",
+  "Số tháng đã nhập": "Months recorded",
+  "Chi phí theo tháng": "Monthly expenses",
+  "Nhập số tiền bên dưới để xem biểu đồ.":
+    "Enter an amount below to see the chart.",
   Tháng: "Month",
   "Nhập số âm hoặc dương. Nhấn Tab để sang tháng tiếp theo.":
     "Enter positive or negative amounts. Press Tab to move to the next month.",
