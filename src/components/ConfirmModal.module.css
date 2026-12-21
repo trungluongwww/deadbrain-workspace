@@ -4,11 +4,11 @@
   border-radius: 16px;
   padding: 24px;
   color: inherit;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 16px 60px #14291f29;
 }
 .modal::backdrop {
-  background: #14291f52;
+  background: var(--overlay);
 }
 .modal h2 {
   display: flex;
@@ -18,10 +18,10 @@
   margin: 0;
 }
 .modal svg {
-  color: #b5333e;
+  color: var(--danger);
 }
 .modal p {
-  color: #49544d;
+  color: var(--secondary);
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;

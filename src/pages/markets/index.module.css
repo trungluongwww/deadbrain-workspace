@@ -28,7 +28,7 @@
   justify-content: center;
 }
 .secondary {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 10px 14px;
   font-weight: 550;
@@ -36,12 +36,12 @@
 .icon {
   width: 32px;
   height: 32px;
-  color: #738079;
+  color: var(--muted);
   flex-shrink: 0;
 }
 .icon:hover,
 .secondary:hover {
-  background: #edf5ef;
+  background: var(--hover);
 }
 .tabs {
   overflow-x: auto;
@@ -53,7 +53,7 @@
   padding: 13px 12px;
   white-space: nowrap;
   border-bottom: 3px solid transparent;
-  color: #626e67;
+  color: var(--muted);
   font-weight: 550;
 }
 .tabs button[aria-pressed="true"] {
@@ -64,15 +64,15 @@
   font-size: 12px;
   border-radius: 12px;
   padding: 2px 7px;
-  background: #e9eeea;
+  background: var(--track);
 }
 .tabs [aria-pressed="true"] span {
-  background: #d8eee0;
+  background: var(--selected);
 }
 .counts {
   flex-wrap: wrap;
   font-size: 13px;
-  color: #666f69;
+  color: var(--muted);
   gap: 16px;
   font-weight: 550;
 }
@@ -81,7 +81,7 @@
 }
 .table,
 .empty {
-  background: white;
+  background: var(--surface);
   border-radius: 14px;
   border: 1px solid var(--line);
   margin-top: 16px;
@@ -93,7 +93,7 @@
 .empty {
   text-align: center;
   padding: 64px 12px;
-  color: #647168;
+  color: var(--muted);
 }
 .table table {
   width: 100%;
@@ -110,8 +110,8 @@
   line-height: 1.45;
 }
 .table thead th {
-  background: #f2f5f2;
-  color: #526259;
+  background: var(--subtle);
+  color: var(--secondary);
   font-size: 12px;
   font-weight: 550;
 }
@@ -132,11 +132,11 @@
 }
 .table tbody th,
 .table td {
-  border-top: 1px solid #edf0ec;
-  background: white;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
 }
 .table tbody tr:hover :is(td, th) {
-  background: #f8fbf8;
+  background: var(--hover);
 }
 .instrument {
   display: flex;
@@ -151,13 +151,13 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  color: #526b5d;
+  color: var(--secondary);
   font-size: 10px;
   font-weight: 650;
   line-height: 1;
 }
 .marketIcon:not(:has(img)) {
-  background: #edf3ef;
+  background: var(--hover);
 }
 .marketIcon svg {
   width: 72%;
@@ -187,7 +187,7 @@
   left: auto;
   bottom: 0;
   right: 0;
-  box-shadow: 0 0 0 1px white;
+  box-shadow: 0 0 0 1px var(--surface);
 }
 .card .instrument {
   gap: 5px;
@@ -224,28 +224,28 @@
   color: #00c853;
 }
 .status [data-status="closed"] {
-  color: #f52235;
+  color: light-dark(#f52235, #ff6977);
 }
 .up {
-  color: #10734c;
-  --tint: #e1f5e9;
+  color: var(--positive);
+  --tint: var(--selected);
 }
 .down,
 .delete {
-  color: #b83843;
-  --tint: #ffedef;
+  color: var(--danger);
+  --tint: var(--danger-bg);
 }
 .pill {
   display: inline-block;
   min-width: 74px;
   padding: 5px 8px;
   border-radius: 7px;
-  background: var(--tint, #f2f4f2);
+  background: var(--tint, var(--subtle));
   font-weight: 650;
 }
 .source,
 .date {
-  color: #66736a;
+  color: var(--muted);
   font-size: 12px;
 }
 .source {
@@ -254,10 +254,10 @@
 .warning,
 .dialog [role="alert"],
 .date small {
-  color: #994711;
+  color: var(--warning);
 }
 .warning {
-  background: #fff3dc;
+  background: var(--warning-bg);
   padding: 12px;
   border-radius: 9px;
 }
@@ -269,7 +269,7 @@
   color: inherit;
 }
 .dialog::backdrop {
-  background: #14291f52;
+  background: var(--overlay);
 }
 .field {
   gap: 10px;
@@ -291,7 +291,7 @@
   border-radius: 8px;
 }
 .options label:hover {
-  background: #f1f7f3;
+  background: var(--hover);
 }
 .options input {
   width: 16px;
@@ -317,16 +317,16 @@
   gap: 3px;
   padding: 4px;
   border-radius: 10px;
-  background: #e9eeea;
+  background: var(--track);
   margin-left: auto;
 }
 .views button {
   padding: 8px;
-  color: #526259;
+  color: var(--secondary);
   border-radius: 7px;
 }
 .views button[aria-pressed="true"] {
-  background: white;
+  background: var(--surface);
   color: var(--accent);
   box-shadow: 0 1px 4px #1c3f2820;
 }
@@ -341,7 +341,7 @@
 .card {
   min-width: 0;
   border-radius: 12px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   overflow: hidden;
 }
@@ -429,7 +429,7 @@
   overflow-wrap: break-word;
 }
 .card .table small {
-  color: #994711;
+  color: var(--warning);
 }
 .card .pill {
   min-width: 0;
@@ -505,7 +505,7 @@
   .card .table thead tr {
     display: flex;
     justify-content: space-between;
-    background: #f2f5f2;
+    background: var(--subtle);
   }
   .card .table tbody tr {
     display: grid;
@@ -530,7 +530,7 @@
   }
   .card .table td[data-label]::before {
     content: attr(data-label);
-    color: #66736a;
+    color: var(--muted);
     margin-right: 3px;
     font-size: 10px;
   }
@@ -557,7 +557,7 @@
     display: flex;
     flex-wrap: wrap;
     padding: 6px;
-    background: #f2f5f2;
+    background: var(--subtle);
   }
   .table[data-view="detail"] thead th {
     padding: 3px 7px;
@@ -591,7 +591,7 @@
   .table[data-view="detail"] td[data-label]::before {
     content: attr(data-label);
     display: block;
-    color: #66736a;
+    color: var(--muted);
     font-size: 11px;
     margin-bottom: 2px;
   }

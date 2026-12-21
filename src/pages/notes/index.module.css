@@ -39,7 +39,7 @@ main:has(> .page) > * {
   margin: 0;
 }
 .error {
-  color: #b94232;
+  color: var(--danger);
 }
 .workspace {
   min-height: 0;
@@ -52,7 +52,7 @@ main:has(> .page) > * {
 .editor {
   border-radius: 15px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -75,7 +75,7 @@ main:has(> .page) > * {
   width: 0;
   border: 0;
   outline: none;
-  color: #202923;
+  color: var(--text);
 }
 .search:focus-within {
   border-color: var(--accent);
@@ -102,7 +102,7 @@ main:has(> .page) > * {
 .items button > span,
 .items p {
   font-size: 13px;
-  color: #6d766f;
+  color: var(--muted);
 }
 .items strong {
   font-weight: 600;
@@ -110,11 +110,11 @@ main:has(> .page) > * {
 }
 .items button:hover,
 .editor button:hover {
-  background: #f1f5f1;
+  background: var(--hover);
 }
 .items button[aria-current="true"],
 .editor button[aria-pressed="true"] {
-  background: #e1efe6;
+  background: var(--selected);
   color: var(--accent);
 }
 .items small {
@@ -144,7 +144,7 @@ main:has(> .page) > * {
 }
 .modes {
   padding: 3px;
-  background: #f2f4f1;
+  background: var(--subtle);
   border-radius: 8px;
   gap: 2px;
 }
@@ -152,16 +152,16 @@ main:has(> .page) > * {
   white-space: nowrap;
 }
 .modes button[aria-pressed="true"] {
-  background: #fff;
+  background: var(--surface);
   color: var(--accent);
   box-shadow: 0 1px 4px #103c2320;
   font-weight: 600;
 }
 .trash {
-  color: #7c817f;
+  color: var(--muted);
 }
 .trash:hover {
-  color: #b94232 !important;
+  color: var(--danger) !important;
 }
 .tools {
   padding: 7px 12px;
@@ -197,21 +197,21 @@ main:has(> .page) > * {
 .viewport {
   overflow: auto;
   flex: 1;
-  background: #eff2ef;
+  background: var(--subtle);
   padding: 16px;
   overscroll-behavior: contain;
 }
 .paper {
   position: relative;
   margin: 0 auto;
-  background: white;
+  background: var(--surface);
   box-shadow: 0 1px 6px #22332616;
   isolation: isolate;
 }
 .document :global(.tiptap) {
   outline: none;
   min-height: var(--page-height);
-  color: #232c26;
+  color: var(--text);
   padding: 44px 50px 70px;
   font-size: 17px;
   line-height: 1.65;
@@ -244,7 +244,7 @@ main:has(> .page) > * {
   content: var(--empty-note);
   float: left;
   height: 0;
-  color: #99a39d;
+  color: var(--muted);
   pointer-events: none;
 }
 .ink {
@@ -299,7 +299,7 @@ main:has(> .page) > * {
     display: block;
     position: absolute;
     inset: 0;
-    background: #15281833;
+    background: var(--overlay);
     z-index: 1;
     border-radius: 15px;
   }

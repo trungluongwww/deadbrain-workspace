@@ -428,6 +428,7 @@ export const english = {
   "Điều chỉnh số dư": "Balance adjustment",
   Khác: "Other",
   "Ngôn ngữ": "Language",
+  "Chuyển chế độ sáng/tối": "Toggle light/dark mode",
   ví: "wallets",
   "Bao gồm ví đã lưu trữ": "Includes archived wallets",
   "video yêu thích": "favorite videos",

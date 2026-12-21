@@ -16,7 +16,7 @@
 }
 .inside,
 .outside {
-  color: #142f29;
+  color: var(--text);
   font-size: 14px;
   font-weight: 600;
   text-align: center;
@@ -60,8 +60,8 @@
   border-bottom: 1px solid var(--line);
 }
 .columns:first-child {
-  color: #56665c;
-  background: white;
+  color: var(--secondary);
+  background: var(--surface);
   position: sticky;
   top: 0;
   font-size: 12px;
@@ -95,7 +95,7 @@
   font-size: 11px;
   font-weight: 450;
   margin-top: 4px;
-  color: #617067;
+  color: var(--muted);
 }
 .target,
 .sum {
@@ -106,17 +106,17 @@
   font-size: 12px;
 }
 .green {
-  color: #11643c;
+  color: var(--accent);
 }
 .yellow {
-  color: #946b00;
+  color: var(--warning);
 }
 .red {
-  color: #ac1e28;
+  color: var(--danger);
 }
 .sum {
   padding: 12px 0 0;
-  color: #56665c;
+  color: var(--secondary);
 }
 @container (max-width: 840px) {
   .body {

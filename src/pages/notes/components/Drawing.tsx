@@ -22,6 +22,11 @@ const tools = [
   { kind: "eraser", title: "Tẩy từng nét", icon: Eraser },
 ] as const;
 const colors = ["#e03131", "#225ac7", "#278560", "#202923", "#e68813"];
+
+// Keep stored ink values stable across themes.
+function ink(color: string) {
+  return color === "#202923" ? "var(--text)" : color;
+}
 export function useDrawing(strokes: Stroke[], save: (next: Stroke[]) => void) {
   const [tool, setTool] = useState<Tool>("brush");
   const [color, setColor] = useState(colors[0]);
@@ -98,7 +103,7 @@ export function DrawTools({ drawing: d }: { drawing: Drawing }) {
             aria-pressed={d.color === color}
             onClick={() => d.setColor(color)}
           >
-            <i style={{ background: color }} />
+            <i style={{ background: ink(color) }} />
           </button>
         ))}
       </div>
@@ -117,7 +122,8 @@ export function DrawTools({ drawing: d }: { drawing: Drawing }) {
   );
 }
 function Shape({ stroke }: { stroke: Stroke }) {
-  const { kind, points, color } = stroke;
+  const { kind, points } = stroke;
+  const color = ink(stroke.color);
   const [x, y] = points[0];
   const [endX, endY] = points.at(-1)!;
   const dx = endX - x,
@@ -260,14 +266,14 @@ export function Ink({
         <g
           key={i}
           data-index={i}
-          stroke={stroke.color}
+          stroke={ink(stroke.color)}
           strokeWidth={stroke.width}
         >
           <Shape stroke={stroke} />
         </g>
       ))}
       {draft && (
-        <g stroke={draft.color} strokeWidth={draft.width}>
+        <g stroke={ink(draft.color)} strokeWidth={draft.width}>
           <Shape stroke={draft} />
         </g>
       )}

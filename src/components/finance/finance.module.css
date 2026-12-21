@@ -10,7 +10,7 @@
 }
 .reminderInput:focus {
   border-color: var(--accent);
-  background: #fafbf9;
+  background: var(--page);
 }
 .finance input[hidden] {
   display: none;
@@ -24,18 +24,18 @@
   margin: 0;
 }
 .finance p {
-  color: #626f66;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
   margin: 13px 0 20px;
 }
 .finance p[role="alert"] {
-  color: #a23b28;
+  color: var(--danger);
 }
 .upload,
 .toolbar button {
   padding: 10px 14px;
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 9px;
 }
@@ -49,12 +49,12 @@
   flex-wrap: wrap;
 }
 .tabs {
-  border-bottom: 1px solid #dce4de;
+  border-bottom: 1px solid var(--line);
   margin-bottom: 22px;
   gap: 22px;
 }
 .tabs button {
-  color: #66716a;
+  color: var(--muted);
   padding: 0 3px 14px;
   border-bottom: 3px solid transparent;
   font-weight: 550;
@@ -66,7 +66,7 @@
 .editor,
 .months,
 .table {
-  background: white;
+  background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
   padding: 20px;
@@ -81,7 +81,7 @@
   margin: 0;
   display: grid;
   gap: 7px;
-  color: #566258;
+  color: var(--secondary);
   font-size: 13px;
   font-weight: 550;
   min-width: 0;
@@ -93,7 +93,7 @@
 .finance select {
   height: 41px;
   width: 100%;
-  color: #243428;
+  color: var(--text);
   font-weight: 450;
   font-size: 14px;
 }
@@ -125,10 +125,10 @@
   padding: 20px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: white;
+  background: var(--surface);
   font-size: 16px;
   font-weight: 630;
-  color: #202923;
+  color: var(--text);
 }
 .notes:focus-within {
   border-color: var(--accent);
@@ -138,10 +138,10 @@
   height: 100%;
   border-top: 1px solid var(--line);
   padding: 12px 0 0;
-  color: #343c35;
+  color: var(--text);
   font-weight: 400;
   line-height: 1.65;
-  background: white;
+  background: var(--surface);
   resize: none;
   overflow-y: auto;
 }
@@ -196,11 +196,11 @@
 .table th,
 .table td {
   padding: 14px 12px;
-  border-bottom: 1px solid #eff1ee;
+  border-bottom: 1px solid var(--line);
 }
 .table th {
-  background: #f0f4f0;
-  color: #536057;
+  background: var(--subtle);
+  color: var(--secondary);
   font-size: 12px;
   font-weight: 600;
 }
@@ -211,7 +211,7 @@
   overflow-wrap: anywhere;
 }
 .table tr:hover {
-  background: #edf7ef;
+  background: var(--hover);
   cursor: pointer;
 }
 .chartToolbar {
@@ -229,20 +229,20 @@
   gap: 3px;
   padding: 3px;
   border-radius: 10px;
-  background: #f1f4f1;
+  background: var(--subtle);
 }
 .ranges button {
   padding: 8px 12px;
   border-radius: 7px;
   font-weight: 600;
-  color: #566258;
+  color: var(--secondary);
 }
 .ranges button:hover {
-  background: #e2ebe4;
+  background: var(--track);
 }
 .ranges button[aria-pressed="true"] {
   color: white;
-  background: var(--accent);
+  background: var(--accent-fill);
 }
 .plot {
   height: clamp(240px, 34dvh, 380px);
@@ -266,7 +266,7 @@
 }
 .stats {
   justify-content: space-between;
-  color: #626f66;
+  color: var(--muted);
   gap: 18px;
   margin-bottom: 12px;
 }
@@ -274,16 +274,16 @@
   display: block;
   font-size: clamp(16px, 1.4vw, 21px);
   margin-top: 6px;
-  color: #25352b;
+  color: var(--text);
 }
 .stats div:last-child b {
   color: inherit;
 }
 .stats div:last-child b:global(.negative) {
-  color: #b94937;
+  color: var(--danger);
 }
 .stats div:last-child b:global(.green) {
-  color: #178259;
+  color: var(--positive);
 }
 @media (max-width: 900px) {
   .months {
@@ -349,7 +349,7 @@
   border: 1px solid var(--line);
   border-radius: 9px;
   padding: 0 10px;
-  background: white;
+  background: var(--surface);
 }
 .total {
   display: grid;
@@ -441,9 +441,9 @@
   }
 }
 .upload[aria-pressed="true"] {
-  background: #e7f4ec;
+  background: var(--selected);
   color: var(--accent);
-  border-color: #a9ceb9;
+  border-color: var(--outline);
 }
 .closes summary {
   cursor: pointer;
