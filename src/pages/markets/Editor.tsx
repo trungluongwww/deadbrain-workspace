@@ -5,6 +5,7 @@ import { useLanguage } from "@/i18n";
 import { randomId } from "@/utils/randomId";
 import {
   indices,
+  symbolSchema,
   type Instrument,
   type Watchlist,
   type SearchResult,
@@ -15,6 +16,7 @@ import s from "./index.module.css";
 
 export type Mode = "new" | "edit" | "add";
 const types: Record<string, string> = {
+  CUSTOM: "Mã nhập trực tiếp",
   INDEX: "Chỉ số",
   CRYPTOCURRENCY: "Tiền điện tử",
   EQUITY: "Cổ phiếu",
@@ -104,6 +106,8 @@ export default function Editor({
   }
   for (const item of results)
     if (!options.has(item.symbol)) options.set(item.symbol, item);
+  if (symbolSchema.safeParse(query).success && !options.has(query))
+    options.set(query, { symbol: query, name: query, type: "CUSTOM" });
   const valid = adding ? items.length > 0 : name && !duplicate;
   const title = adding
     ? t("Thêm mã")

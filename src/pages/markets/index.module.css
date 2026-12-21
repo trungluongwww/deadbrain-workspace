@@ -138,7 +138,7 @@
 .table tbody tr:hover :is(td, th) {
   background: var(--hover);
 }
-.instrument {
+.table th button:where(.instrument) {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -189,7 +189,7 @@
   right: 0;
   box-shadow: 0 0 0 1px var(--surface);
 }
-.card .instrument {
+.card .table .instrument {
   gap: 5px;
 }
 .card .marketIcon {
@@ -197,7 +197,7 @@
   height: 17px;
   font-size: 8px;
 }
-.instrument > div {
+.instrument > span:last-child {
   min-width: 0;
 }
 .table strong {
@@ -494,7 +494,7 @@
     font-size: 11px;
     letter-spacing: -0.15px;
   }
-  .card .instrument {
+  .card .table .instrument {
     gap: 3px;
   }
 }

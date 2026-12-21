@@ -10,10 +10,12 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/i18n";
 import { useMarketPrices } from "@/hooks/useMarketPrices";
-import type { Quote, Watchlist } from "@/utils/markets";
+import type { Instrument, Quote, Watchlist } from "@/utils/markets";
 import MarketIcon from "./MarketIcon";
+import dynamic from "next/dynamic";
 import s from "./index.module.css";
 type Column = "name" | "symbol" | keyof Omit<Quote, "currency" | "decimals">;
+const MarketChart = dynamic(() => import("./MarketChart"), { ssr: false });
 
 export default function Quotes({
   list,
@@ -33,6 +35,7 @@ export default function Quotes({
 )) {
   const { t, locale } = useLanguage();
   const ask = useConfirm();
+  const [selected, setSelected] = useState<Instrument>();
   const card = useRef<HTMLDivElement>(null);
   const snapshot = useMarketPrices(list, open ? card : undefined);
   const [sort, setSort] = useState<{ key: Column; asc: boolean }>();
@@ -247,9 +250,13 @@ export default function Quotes({
                         .join(" · ")}
                     >
                       <th scope="row">
-                        <div className={s.instrument}>
+                        <button
+                          className={s.instrument}
+                          aria-haspopup="dialog"
+                          onClick={() => setSelected(r)}
+                        >
                           <MarketIcon symbol={r.symbol} />
-                          <div>
+                          <span>
                             <strong>{open ? r.symbol : r.name}</strong>
                             {!open && (
                               <small>
@@ -265,8 +272,8 @@ export default function Quotes({
                                   : t("Giá cũ")}
                               </small>
                             )}
-                          </div>
-                        </div>
+                          </span>
+                        </button>
                       </th>
                       <td
                         data-label={labels.price}
@@ -374,6 +381,13 @@ export default function Quotes({
             </div>
           )}
         </>
+      )}
+      {selected && (
+        <MarketChart
+          key={selected.symbol}
+          item={selected}
+          close={() => setSelected(undefined)}
+        />
       )}
     </div>
   );

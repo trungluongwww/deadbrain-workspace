@@ -13,6 +13,7 @@
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",
     "@tiptap/starter-kit": "^3.35.2",
+    "lightweight-charts": "^5.4.0",
     "lucide-react": "^0.561.0",
     "next": "^16.0.0",
     "react": "^19.2.0",

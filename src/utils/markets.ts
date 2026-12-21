@@ -109,3 +109,40 @@ export type Quote = {
   volume: number | null;
 };
 export type Prices = Record<string, { quote?: Quote; stale: boolean }>;
+
+export type Candle = {
+  time: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number | null;
+};
+export type MarketHistory = {
+  candles: Candle[];
+  currency?: string;
+  decimals?: number;
+};
+
+export function weeklyCandles(days: Candle[]) {
+  const weeks: Candle[] = [];
+  for (const day of days) {
+    // Dates already represent exchange-local days. Use UTC for calendar math.
+    const date = new Date(day.time);
+    date.setUTCDate(date.getUTCDate() - ((date.getUTCDay() + 6) % 7));
+    const time = date.toISOString().slice(0, 10);
+    const week = weeks.at(-1);
+    if (week?.time !== time) {
+      weeks.push({ ...day, time });
+      continue;
+    }
+    week.high = Math.max(week.high, day.high);
+    week.low = Math.min(week.low, day.low);
+    week.close = day.close;
+    week.volume =
+      week.volume == null || day.volume == null
+        ? null
+        : week.volume + day.volume;
+  }
+  return weeks;
+}

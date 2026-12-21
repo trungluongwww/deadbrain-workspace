@@ -1,4 +1,9 @@
-import type { SearchResult, Prices, Watchlists } from "@/utils/markets";
+import type {
+  SearchResult,
+  Prices,
+  Watchlists,
+  MarketHistory,
+} from "@/utils/markets";
 const api = "/api/markets";
 async function read<T>(query: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(api + query, { signal });
@@ -6,6 +11,15 @@ async function read<T>(query: string, signal: AbortSignal): Promise<T> {
   return response.json();
 }
 export const loadLists = (signal: AbortSignal) => read<Watchlists>("", signal);
+export function loadHistory(
+  symbol: string,
+  signal: AbortSignal,
+  before?: string,
+) {
+  const params = new URLSearchParams({ symbol });
+  if (before) params.set("before", before);
+  return read<MarketHistory>("/chart?" + params, signal);
+}
 export const searchMarkets = (q: string, signal: AbortSignal) =>
   read<SearchResult[]>("?q=" + encodeURIComponent(q), signal);
 export async function loadPrices(ids: string[], signal: AbortSignal) {

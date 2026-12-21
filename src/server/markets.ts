@@ -1,4 +1,4 @@
-import type { Quote, Prices } from "@/utils/markets";
+import type { Quote, Prices, MarketHistory, Candle } from "@/utils/markets";
 import { z } from "zod";
 
 export const assetType = z.enum([
@@ -91,7 +91,7 @@ export function readQuote(result: unknown) {
 }
 
 let backoff = 0;
-export async function yahoo(path: string) {
+export async function yahoo(path: string, allowMissing = false) {
   if (Date.now() < backoff) throw Error();
   const response = await fetch("https://query1.finance.yahoo.com/" + path, {
     headers: { "User-Agent": "Mozilla/5.0" },
@@ -99,8 +99,77 @@ export async function yahoo(path: string) {
     cache: "no-store",
   });
   if (response.status === 429) backoff = Date.now() + 120000;
+  if (allowMissing && response.status === 404) return null;
+  if (allowMissing && (response.status === 400 || response.status === 422)) {
+    const body = await response.json();
+    if (body.chart?.error?.description?.startsWith("Data doesn't exist"))
+      return null;
+  }
   if (!response.ok) throw Error();
   return response.json();
+}
+
+const historySchema = z.object({
+  meta: z.object({
+    exchangeTimezoneName: z.string(),
+    currency: z.string().optional(),
+    priceHint: z.number().int().min(0).max(12).optional(),
+  }),
+  timestamp: z.array(z.number()).nullish(),
+  indicators: z.object({
+    quote: z.array(
+      z.object({
+        open: series,
+        high: series,
+        low: series,
+        close: series,
+        volume: series,
+      }),
+    ),
+  }),
+});
+
+export async function getMarketHistory(
+  symbol: string,
+  before?: string,
+): Promise<MarketHistory> {
+  let range = "range=2y";
+  if (before) {
+    // Overlap the boundary to cover exchanges on either side of UTC.
+    const end = Date.parse(before) / 1000;
+    range = `period1=${end - 366 * 86400}&period2=${end + 86400}`;
+  }
+  const data = await yahoo(
+    "v8/finance/chart/" + encodeURIComponent(symbol) + "?interval=1d&" + range,
+    true,
+  );
+  const result = data?.chart.result?.[0];
+  if (!result) return { candles: [] };
+  const { meta, timestamp, indicators } = historySchema.parse(result);
+  const date = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: meta.exchangeTimezoneName,
+  });
+  const quote = indicators.quote[0];
+  const candles: Candle[] = [];
+  for (const [i, seconds] of (timestamp ?? []).entries()) {
+    const open = quote?.open?.[i],
+      high = quote?.high?.[i],
+      low = quote?.low?.[i],
+      close = quote?.close?.[i];
+    if (open == null || high == null || low == null || close == null) continue;
+    const time = date.format(seconds * 1000);
+    if (before && time >= before) continue;
+    if (candles.at(-1)?.time === time) candles.pop();
+    candles.push({
+      time,
+      open,
+      high,
+      low,
+      close,
+      volume: quote.volume?.[i] ?? null,
+    });
+  }
+  return { candles, currency: meta.currency, decimals: meta.priceHint };
 }
 
 type Entry = Prices[string] & { started: number; expires: number };
