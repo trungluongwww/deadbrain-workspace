@@ -5,7 +5,8 @@
     "dev": "next dev --webpack -H 127.0.0.1 -p 3000",
     "build": "next build --webpack",
     "start": "next start -H 127.0.0.1 -p 3008",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "node --test"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.0",
